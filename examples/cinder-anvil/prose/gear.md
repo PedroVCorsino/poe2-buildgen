@@ -1,0 +1,2 @@
+- **Afixos:** vida > resistência ao caos > resistências > mana regen.
+- O Supercharged Slam ignora velocidade de ataque, então no martelo 2H o que conta é dano bruto. **(F)**

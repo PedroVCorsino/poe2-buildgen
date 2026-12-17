@@ -1,0 +1,33 @@
+{
+ "verdict": "pass",
+ "reviewer": "packet, same session (not independent: no subagent was used)",
+ "findings": [
+  {
+   "severity": "minor",
+   "area": "guide",
+   "where": "how_it_works, rotation",
+   "problem": "Gem mechanics labelled F (Rolling Slam 50% more, Infernal Cry +43% at gem 14, Leap Slam +500% stun) cannot be checked from the packet: the packet carries passive texts but not gem stat texts.",
+   "evidence": "how_it_works: 'Rolling Slam: 50% more. (F)'; rotation: '+500% de stun naquele golpe ... (F)'",
+   "suggestion": "Add readable gem stat lines (per gem level) to the snapshot and to the packet, or downgrade these to I until then.",
+   "status": "open"
+  },
+  {
+   "severity": "minor",
+   "area": "points",
+   "where": "Por Nivel.build, nodes at levels 10, 12, 25, 28, 34, 44, 51, 61, 62, 64",
+   "problem": "The per-level file assumes the +2 campaign passive points arrive at fixed levels. The timing is taken from earlier builds (I); if a book comes later in game, nodes show up before the point exists.",
+   "evidence": "Build summary: '10 · 10 · Attribute', '11 · 10 · Attribute' (two points at level 10 come from quests)",
+   "suggestion": "Confirm the quest-point timing in game and update model.json quest_points.table.",
+   "status": "open"
+  },
+  {
+   "severity": "minor",
+   "area": "clarity",
+   "where": "checkpoints, row ~45",
+   "problem": "The decision deadline says 'antes do lvl 51', but point 66 (first of the three affected nodes) is allocated at level 51 itself, so the decision has to be made at level 50.",
+   "evidence": "Build summary: '66 · 51 · Fire Damage if Consumed Endurance Charge'",
+   "suggestion": "Say 'até o lvl 50'.",
+   "status": "fixed"
+  }
+ ]
+}

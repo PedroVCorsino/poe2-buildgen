@@ -59,6 +59,17 @@ def cmd_selftest(args) -> int:
         checks.append(("validator", not val_fail and bool(examples),
                        f"{len(examples) - len(val_fail)}/{len(examples)} example files pass validation"
                        + (f"; failed: {', '.join(val_fail)}" if val_fail else "")))
+        from .guide.lint import lint_prose
+        from .guide.render import GuideInput, load_prose, render_guide
+        ex = ROOT / "examples" / "cinder-anvil"
+        gi = GuideInput(import_build(json.loads((ex / "Cinder Anvil - Completo.build").read_text(encoding="utf-8")),
+                                     snap), snap, "pt-BR", load_prose(ex / "prose"))
+        lint = lint_prose(gi)
+        same = render_guide(gi).split("<!-- GEN:files -->")[0] == \
+            (ex / "Cinder Anvil - guia.md").read_text(encoding="utf-8").split("<!-- GEN:files -->")[0]
+        checks.append(("guide", not lint and same,
+                       "example guide renders identically and its prose lints clean" if not lint and same else
+                       f"{len(lint)} lint finding(s); identical render: {same}"))
     ok = all(c[1] for c in checks)
     text = "\n".join(f"[{'ok' if c[1] else 'FAIL'}] {c[0]}: {c[2]}" for c in checks)
     _out(args, {"ok": ok, "version": __version__, "checks": [{"name": c[0], "ok": c[1], "detail": c[2]} for c in checks]},
@@ -153,6 +164,31 @@ def cmd_render(args) -> int:
                     f"validate {'ran' if res['validated'] else 'up to date'}\nfiles: {', '.join(res['files'])}\n"
                     f"ok: {res['ok']}")
     return 0 if all((res["ok"] or {}).values()) else 1
+
+
+def cmd_guide(args) -> int:
+    from .guide.lint import LintFinding, format_lint
+    from .workspace.workspace import Workspace
+    ws = Workspace(args.slug)
+    res = ws.guide(args.version)
+    text = format_lint([LintFinding(**f) for f in res["findings"]])
+    _out(args, res, f"{res['version']}: wrote {res['guide']}\n{text}")
+    return 0 if res["errors"] == 0 else 1
+
+
+def cmd_review(args) -> int:
+    from .workspace.workspace import Workspace
+    ws = Workspace(args.slug)
+    if args.record:
+        review = json.loads(Path(args.record).read_text(encoding="utf-8"))
+        out = ws.record_review(review, args.version)
+        _out(args, {"recorded": str(out), "verdict": review["verdict"]}, f"recorded {out} ({review['verdict']})")
+        return 0
+    out = ws.review_packet(args.version)
+    _out(args, {"packet": str(out), "role": "prompts/roles/reviewer.md", "schema": "prompts/schemas/review.json"},
+         f"wrote {out}\nGive it to a reviewer (subagent with prompts/roles/reviewer.md, or a fresh conversation). "
+         f"Save its answer as JSON and run: python -m buildgen review {args.slug} --record <file.json>")
+    return 0
 
 
 def cmd_validate(args) -> int:
@@ -528,6 +564,44 @@ def cmd_gems(args) -> int:
 
 
 # ---- next -----------------------------------------------------------------------------------
+def _next_after_render(slug, ws, v, vdir) -> dict:
+    from .guide.render import guide_file_name, SLOTS
+    ir = ws.ir(v)
+    lang = ir["meta"].get("lang", "en")
+    guide = vdir / guide_file_name(ir, lang)
+    lint_path = vdir / "lint.json"
+    prose_dir = f"builds/{slug}/versions/v{v}/prose"
+    if not guide.exists() or not lint_path.exists() or guide.stat().st_mtime < (vdir / "ir.json").stat().st_mtime \
+            or any(p.stat().st_mtime > guide.stat().st_mtime for p in (vdir / "prose").glob("*.md")):
+        return {"stage": "S9", "action": "write prose slots, then render the guide",
+                "slots": ", ".join(f"{s}{'*' if r else ''}" for s, r in SLOTS) + " (* = required)",
+                "command": f"write {prose_dir}/<slot>.md in the user's language (docs/guide-style.md), "
+                           f"then python -m buildgen guide {slug}"}
+    lint = json.loads(lint_path.read_text(encoding="utf-8"))
+    errors = [f for f in lint if f["severity"] == "error"]
+    if errors:
+        return {"stage": "S9", "action": f"fix {len(errors)} lint error(s) in the prose",
+                "command": f"read builds/{slug}/versions/v{v}/lint.json, edit {prose_dir}/*.md, "
+                           f"then python -m buildgen guide {slug}"}
+    review_path = vdir / "review.json"
+    if not review_path.exists():
+        return {"stage": "S10", "action": "independent review",
+                "command": f"python -m buildgen review {slug} ; give review_packet.md to a reviewer "
+                           "(subagent with prompts/roles/reviewer.md, or a fresh conversation), then "
+                           f"python -m buildgen review {slug} --record <review.json>"}
+    from .guide.review import open_findings
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    pending = open_findings(review)
+    if pending:
+        return {"stage": "S10", "action": f"address {len(pending)} open blocker/major review finding(s)",
+                "command": f"fix them (bump if the IR changes), set each finding's status to fixed/rejected in "
+                           f"builds/{slug}/versions/v{v}/review.json, re-render and re-run guide"}
+    return {"stage": "done", "action": "deliver or iterate",
+            "files": sorted(p.name for p in vdir.glob("*.build")) + [guide.name],
+            "command": f"to change something: python -m buildgen bump {slug} --note '<what>' , "
+                       "edit the new ir.json or prose, then render and guide"}
+
+
 def cmd_next(args) -> int:
     from .workspace.workspace import Workspace
     ws = Workspace(args.slug)
@@ -552,10 +626,7 @@ def cmd_next(args) -> int:
                         "command": f"read builds/{args.slug}/versions/v{v}/report.json, edit ir.json, "
                                    f"then python -m buildgen render {args.slug}"}
             else:
-                step = {"stage": "done", "action": "deliver or iterate",
-                        "files": sorted(p.name for p in vdir.glob("*.build")),
-                        "command": f"to change something: python -m buildgen bump {args.slug} --note '<what>' , "
-                                   "edit the new ir.json, then render"}
+                step = _next_after_render(args.slug, ws, v, vdir)
     _out(args, step, "\n".join(f"{k}: {v}" for k, v in step.items()))
     return 0
 
@@ -615,6 +686,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--version", type=int)
     p.add_argument("--variants", help="comma list: full,by_level,tree_only")
     p.add_argument("--force", action="store_true")
+    p = add("guide", cmd_guide, "render the guide (.md) of a version and lint its prose slots")
+    p.add_argument("slug")
+    p.add_argument("--version", type=int)
+    p = add("review", cmd_review, "S10: write the review packet, or record a review.json")
+    p.add_argument("slug")
+    p.add_argument("--version", type=int)
+    p.add_argument("--record", help="path of the reviewer's review.json to validate and store")
     p = add("validate", cmd_validate, "validate any .build file")
     p.add_argument("file")
     p = add("bump", cmd_bump, "start a new version as a copy of the current one")

@@ -11,9 +11,9 @@ calls (interpreting what the user wants, writing notes and guide prose), and you
 judgment in a file the CLI validates. Outputs are:
 
 - `.build` files for the in-game Build Planner (`Documents/My Games/Path of Exile 2/BuildPlanner/`)
-- a guide in Markdown (not implemented yet in this version)
+- a guide in Markdown: tables generated from the build + prose you write in slots
 
-## Status of this version (0.4.0) — read before promising anything
+## Status of this version (0.5.0) — read before promising anything
 
 | Capability | Status |
 |---|---|
@@ -29,8 +29,10 @@ judgment in a file the CLI validates. Outputs are:
 | Ascendancy node choice, respec plans, horizon `campaign` | ❌ not yet |
 | Gem rules: support compatibility, unlock level by tier, weapons, families, limits, Spirit | ✅ (`docs/gems.md`) |
 | Support ranking (shortlist) and profile hints from gems | ✅ heuristic — most real choices are "mechanic" supports the ranker does not score |
-| Points per level check in the validator | ❌ not yet |
-| Guide generation (S9), review packet (S10) | ❌ not yet |
+| Points per level check in the validator (regular + weapon set points) | ✅ warnings (quest-point timing is an estimate) |
+| Weapon set passives (IR, emitter, importer, optimizer pass via `spec.weapon_set_allocation`) | ✅ |
+| Guide generation (S9): generated tables + prose slots + prose lint | ✅ (`docs/guide-style.md`) |
+| Review packet (S10), review record | ✅ (`prompts/roles/reviewer.md`) |
 
 If the user asks for something marked ❌, **say so plainly**.
 
@@ -40,6 +42,12 @@ user the trade-off and confirm, then `optimize <slug> --alpha <chosen>`. Skills:
 supports with `gems supports`, write them into `ir.json` (`skills[].supports[]`, ids from `lookup`/`gems`), run
 `gems check`, then `render`. `gems profile` turns the chosen gems into profile hints for the next `optimize`.
 Gear is out of scope (only the constraints the build imposes, as notes).
+
+**Guide and review:** after `render`, write the prose slots in `builds/<slug>/versions/v<N>/prose/<slot>.md`
+(`docs/guide-style.md`), run `guide <slug>` until the lint is clean, then `review <slug>` and give
+`review_packet.md` to a reviewer: a subagent created with `prompts/roles/reviewer.md` if your environment has
+subagents, otherwise evaluate the packet yourself as if seeing it for the first time and say so in `reviewer`.
+Record the answer with `review <slug> --record <file.json>`. `next <slug>` tells you which of these is pending.
 
 ## Requirements
 
@@ -66,6 +74,8 @@ If it fails, stop and report the failing check to the user.
 | `validate <file.build>` | Validate any `.build` file |
 | `bump <slug> --note "<what changes>"` | New version (copy of the current) to edit |
 | `diff <slug> <a> <b>` | What changed between two versions |
+| `guide <slug>` | Render the guide (`<name> - guia.md` / `- guide.md`) and lint the prose slots |
+| `review <slug>` / `review <slug> --record <review.json>` | Write the S10 review packet / store the reviewer's answer |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
 | `coverage [--classes Warrior,Shadow] [--build <file or slug>]` | How much passive text is understood; most frequent gaps |
@@ -111,6 +121,14 @@ Add `--json` to any command for machine-readable output.
     does for this skill in one line; never pick one the rules reject.
 12. **Import failures in game** are not caught by the validator alone. If the planner rejects a file,
    tell the user and compare with the known-good files in `corpus/imported_ok/`.
+13. **Guide prose never restates the build by hand.** Tables of nodes, skills, supports, levels, attributes and
+    gear are generated; prose explains them. Every number in prose must be in the generated data or sit on a
+    line labelled **F**/**I**/**T** (`guide` lints this). Fix lint errors in the prose, not by adding labels you
+    cannot justify.
+14. **Passive points:** 99 from levels + 24 from campaign quests (default; `model.json` → `quest_points.mode`).
+    The 24 can also be spent as weapon set points: each set holds up to 24 weapon-set-only nodes, paid from the
+    same pool as `regular + max(set 1, set 2)`. Sources disagree in places and the quest timing per level is an
+    estimate: say so (I) when the user relies on exact levels.
 
 ## IR quick reference
 
@@ -123,6 +141,7 @@ See `buildgen/model/ir.py` (docstring) for the full shape. The parts you will ed
   "tree": {
     "start": {"sid": "marauder594"},
     "nodes": [ {"sid": "melee17", "order": 1, "level": 2, "phase": "Ato 1", "attr": null, "note": "..."} ],
+    "weapon_set_nodes": [ {"sid": "...", "set": 1, "order": 1, "level": 70, "note": "..."} ],
     "ascendancy": [ {"sid": "AscendancyWarrior3Notable6_7", "trial": 1, "level": 25, "index": 1, "free": false, "note": "..."} ]
   },
   "skills": [ {"id": "Metadata/Items/Gems/SkillGemBoneshatter", "levels": [1, 100], "note": "...",

@@ -1,0 +1,28 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "poe2-buildgen review (S10)",
+ "type": "object",
+ "required": ["verdict", "findings"],
+ "additionalProperties": false,
+ "properties": {
+  "verdict": {"enum": ["pass", "changes"]},
+  "reviewer": {"type": "string", "description": "who reviewed: subagent name, model, or 'packet' (no subagent)"},
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["severity", "area", "where", "problem", "evidence"],
+    "additionalProperties": false,
+    "properties": {
+     "severity": {"enum": ["blocker", "major", "minor"]},
+     "area": {"enum": ["guide", "tree", "gems", "ascendancy", "points", "objective", "clarity"]},
+     "where": {"type": "string"},
+     "problem": {"type": "string"},
+     "evidence": {"type": "string"},
+     "suggestion": {"type": "string"},
+     "status": {"enum": ["open", "fixed", "rejected"], "description": "set by the building agent after acting"}
+    }
+   }
+  }
+ }
+}

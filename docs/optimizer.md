@@ -16,8 +16,13 @@
 4. **Search**: greedy (best score gain per point, paths up to 10 nodes) + large-neighbourhood local search
    (remove the 1–8 least valuable leaves, refill greedily, keep if better). Deterministic.
 5. **Sequencing**: the chosen tree is ordered for leveling by the same rule, scoring each step at the level
-   where those points become available; points per level = level − 1 + quest points (`model.json`,
-   taken from the four builds that agree).
+   where those points become available; points per level = level − 1 + quest points (`model.json` →
+   `quest_points`; the timing per level is taken from the builds that agree, I). Most sources say the 24 campaign
+   points are normal points that can also be spent as weapon set points (99 + 24 = 123); one 1.0 page calls them
+   weapon-set-only. `quest_points.mode = "weapon_set_only"` switches to that reading.
+   **Weapon set passives** (only if `spec.weapon_set_allocation`, e.g. `{"1": 6, "2": 4}`): after the regular
+   tree is fixed, each set gets its own greedy pass (no keystones, no jewel sockets), paid from the same pool:
+   the regular budget shrinks by `max(set 1, set 2)`. They are placed after the regular route in level order.
 6. **Attributes**: each attribute node gets Str/Dex/Int by the largest deficit 12 levels ahead (spare points go
    to `primary_attribute`).
 7. **Horizon `full`**: three trees (alpha − 0.1, alpha, alpha + 0.1) are sequenced and the one with the best

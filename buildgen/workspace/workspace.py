@@ -114,9 +114,73 @@ class Workspace:
         return version
 
     def bump(self, note: str) -> int:
-        """Start a new version as a copy of the current one (to be edited, then rendered)."""
+        """Start a new version as a copy of the current one (to be edited, then rendered). Prose is copied too."""
+        old = self.current()
         ir = self.ir()
-        return self.add_version(json.loads(json.dumps(ir)), note)
+        v = self.add_version(json.loads(json.dumps(ir)), note)
+        src = self.version_dir(old) / "prose"
+        if src.is_dir():
+            shutil.copytree(src, self.version_dir(v) / "prose")
+        return v
+
+    # ---- guide (S9) and review (S10) -------------------------------------------------------
+    def _guide_input(self, version: int | None = None):
+        from ..guide.render import GuideInput, load_prose
+        vdir = self.version_dir(version)
+        ir = load_ir(vdir / "ir.json")
+        lang = ir["meta"].get("lang", "en")
+        locale_dir = self.path / "locales"
+        report_path = vdir / "report.json"
+        validation = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+        files = {}
+        for v in ("full", "by_level"):
+            fn = file_name(ir, v, lang if self._has_builtin(lang) else "en")
+            if (vdir / fn).exists():
+                files[v] = fn
+        spec = self.spec if (self.path / "spec.json").exists() else {}
+        return GuideInput(ir, load_snapshot(), lang, load_prose(vdir / "prose"), spec.get("profile"), files,
+                          validation, locale_dir if (locale_dir / f"{lang}.json").exists() else None)
+
+    def guide(self, version: int | None = None) -> dict:
+        """Render the guide and lint its prose. Writes '<name> - guia.md' (localized) and lint.json."""
+        from ..guide.lint import lint_prose
+        from ..guide.render import guide_file_name, render_guide
+        vdir = self.version_dir(version)
+        gi = self._guide_input(version)
+        (vdir / "prose").mkdir(exist_ok=True)
+        name = guide_file_name(gi.ir, gi.lang, gi.locale_dir)
+        (vdir / name).write_text(render_guide(gi), encoding="utf-8")
+        findings = [f.to_dict() for f in lint_prose(gi)]
+        (vdir / "lint.json").write_text(json.dumps(findings, ensure_ascii=False, indent=1), encoding="utf-8")
+        errors = sum(f["severity"] == "error" for f in findings)
+        return {"version": vdir.name, "guide": name, "errors": errors, "warnings": len(findings) - errors,
+                "findings": findings}
+
+    def review_packet(self, version: int | None = None) -> Path:
+        from ..guide.review import build_packet
+        from ..guide.render import guide_file_name
+        vdir = self.version_dir(version)
+        gi = self._guide_input(version)
+        guide_path = vdir / guide_file_name(gi.ir, gi.lang, gi.locale_dir)
+        if not guide_path.exists():
+            raise WorkspaceError("render the guide first: python -m buildgen guide " + self.slug)
+        lint = json.loads((vdir / "lint.json").read_text(encoding="utf-8")) if (vdir / "lint.json").exists() else []
+        spec = self.spec if (self.path / "spec.json").exists() else {}
+        out = vdir / "review_packet.md"
+        out.write_text(build_packet(gi.ir, gi.snap, spec, guide_path.read_text(encoding="utf-8"), gi.validation,
+                                    lint), encoding="utf-8")
+        return out
+
+    def record_review(self, review: dict, version: int | None = None) -> Path:
+        from ..guide.review import validate_review
+        problems = validate_review(review)
+        if problems:
+            raise WorkspaceError("review.json is invalid:\n  " + "\n  ".join(problems))
+        out = self.version_dir(version) / "review.json"
+        out.write_text(json.dumps(review, ensure_ascii=False, indent=1), encoding="utf-8")
+        self.changelog(f"{self.version_dir(version).name}: review recorded ({review['verdict']}, "
+                       f"{len(review['findings'])} finding(s))")
+        return out
 
     # ---- render + validate ---------------------------------------------------------------
     def render(self, version: int | None = None, variants: tuple = ("full", "by_level"),

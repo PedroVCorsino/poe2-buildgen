@@ -288,7 +288,7 @@ E = pool × mitigação(armour/evasão/block/res contra hit de referência do n�
 - **Ordem:** a cada nível, escolhe nós da fronteira do conjunto final que maximizam o score *daquele nível*. O α da campanha é mais alto (clear) e há pisos de mana/vida.
 - **Checkpoints automáticos:** todo nó cujo valor depende de uma suposição **T** ganha um prazo — "decidir até o lvl X, antes de alocar o nó Y" — e uma rota alternativa pré-calculada. Generaliza o que foi feito à mão com o Infernal Cry.
 - **Atributos:** linha do tempo de requisitos (gemas no nível da faixa + bases de gear do nível) → escolha gulosa de `+5 Str/Dex/Int` em cada nó de atributo pra zerar o déficit. Sai como `Escolha: +5 Strength` no comentário.
-- **`weapon_set` 1/2:** a spec aceita 0–2 e o PoB mapeia `allocMode` (**F**). v1 põe tudo em 0; v2 suporta pontos por set.
+- **`weapon_set` 1/2:** a spec aceita 0–2 e o PoB mapeia `allocMode` (**F**). Na 0.5.0: `spec.weapon_set_allocation` (ex. `{"1": 6}`) faz um passe guloso por set depois da árvore normal (sem keystone nem jewel socket), pago do mesmo pool (`regular + max(set1, set2)`); sem esse campo, tudo fica no set 0. Os 24 pontos da campanha contam como pontos normais por padrão (99 + 24 = 123; `model.json` → `quest_points.mode`).
 - **Por horizonte:** `endgame` pula a sequência por nível (só sugere ordem); `campanha` sequencia até o fim da campanha; com respec, cada era é sequenciada separadamente (§5).
 
 ### S6 — Ascendancy e gear
