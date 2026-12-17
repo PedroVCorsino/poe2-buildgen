@@ -13,7 +13,7 @@ judgment in a file the CLI validates. Outputs are:
 - `.build` files for the in-game Build Planner (`Documents/My Games/Path of Exile 2/BuildPlanner/`)
 - a guide in Markdown: tables generated from the build + prose you write in slots
 
-## Status of this version (0.9.0) — read before promising anything
+## Status of this version (1.0.0) — read before promising anything
 
 | Capability | Status |
 |---|---|
@@ -28,7 +28,7 @@ judgment in a file the CLI validates. Outputs are:
 | Tree optimizer (S4), level sequencing (S5), attribute choices; horizons `full` and `endgame`, respec `none` | ✅ heuristic model — see `docs/optimizer.md` for limits |
 | Respec plans (eras, gold cost, auto levels, migration), horizon `campaign` | ✅ heuristic (`docs/respec.md`) |
 | Path of Building headless as an optional check of finalists (`pob`) | ✅ optional: lupa + a PoB checkout (`docs/pob-headless.md`) |
-| Ascendancy node choice (optimizer) | ❌ not yet: choose with the user, write `tree.ascendancy` |
+| Ascendancy passives: list and set in allocation order (`ascendancy`) | ✅ (no optimizer: choose with the user) |
 | Gem rules: support compatibility, unlock level by tier, weapons, families, limits, Spirit | ✅ (`docs/gems.md`) |
 | Support ranking (shortlist) and profile hints from gems | ✅ heuristic — most real choices are "mechanic" supports the ranker does not score |
 | Points per level check in the validator (regular + weapon set points) | ✅ warnings (quest-point timing is an estimate) |
@@ -39,23 +39,41 @@ judgment in a file the CLI validates. Outputs are:
 
 If the user asks for something marked ❌, **say so plainly**.
 
-**Making a new tree:** write `spec.json` (`docs/spec.md`; copy one from `examples/benchmarks/`), create the
-workspace with `new <slug> --name … --ascendancy … --spec spec.json`, run `optimize <slug> --pareto`, show the
-user the trade-off and confirm, then `optimize <slug> --alpha <chosen>`. Skills: choose them with the user, shortlist
-supports with `gems supports`, write them into `ir.json` (`skills[].supports[]`, ids from `lookup`/`gems`), run
-`gems check`, then `render`. `gems profile` turns the chosen gems into profile hints for the next `optimize`.
-Gear is out of scope (only the constraints the build imposes, as notes).
+## The workflow
 
-**Iteration:** when the user comes back with feedback or a request, follow `docs/iteration.md`: write
-`feedback.json` entries, show the effects in plain words, `feedback apply` after the user agrees, then `next` until
-`done`. Ask for the character's level and the version they follow (`character`) before changing the tree: with
-respec `none`, what is already allocated never changes.
+`python -m buildgen next <slug>` reads the workspace and tells you the next stage, the command and the file to
+write. Call it after every step. The stages, in order:
 
-**Guide and review:** after `render`, write the prose slots in `builds/<slug>/versions/v<N>/prose/<slot>.md`
-(`docs/guide-style.md`), run `guide <slug>` until the lint is clean, then `review <slug>` and give
-`review_packet.md` to a reviewer: a subagent created with `prompts/roles/reviewer.md` if your environment has
-subagents, otherwise evaluate the packet yourself as if seeing it for the first time and say so in `reviewer`.
-Record the answer with `review <slug> --record <file.json>`. `next <slug>` tells you which of these is pending.
+1. **Start.** `selftest`. Read `profile/local.json` if it exists (the user's standing preferences; the CLI applies
+   them to new specs). Settle the language you will write in (the user's).
+2. **What to build (S1a/S1).** Three entry points:
+   - the user doesn't know what to play → **discovery** (`docs/discovery.md`): `discover <slug> init --request …`,
+     translate their words with `discover <slug> set …` (stated vs inferred), ask the questions `elicit` returns,
+     show the summary and record their confirmation (`confirm --text`), `recommend`, and let them pick
+     (`choose <rank>`). Never recommend before the confirmation; never pick for them;
+   - they know (class/ascendancy/skill) → write `spec.json` (`docs/spec.md`; copy one from `examples/benchmarks/`)
+     and `new <slug> --name … --ascendancy … --spec spec.json`;
+   - they bring a `.build` → `import <file> --slug <slug> [--spec spec.json]`.
+   Always settle with the user: horizon (endgame only / campaign / whole game), respec policy (none / at chosen
+   moments), banned mechanics, defence type. Ask only what changes the build; show what you assumed.
+3. **Tree (S4/S5).** Confirm the profile (kinds, damage types, weapons, requirements) with the user;
+   `optimize <slug> --pareto`, show the damage/defence trade-off in plain words, then `optimize <slug> --alpha …`.
+   With a respec policy: `respec-plan <slug>` first (gain × gold), then `optimize`.
+4. **Skills (S2).** With the user, pick the skill set (clear, single target, movement, buffs) and supports:
+   `gems supports "<skill>"`, edit `ir.json` (`bump` first if the version was delivered), `gems check <slug>`.
+   Ascendancy passives: `ascendancy <slug>` lists them; choose 8 points with the user and
+   `ascendancy <slug> --set "A, B, …"` (allocation order = trial order).
+5. **Files (S7/S8).** `render <slug>` → `.build` files + validation. Fix every error.
+6. **Guide (S9).** Write the prose slots (`docs/guide-style.md`), `guide <slug>` until the lint is clean.
+7. **Review (S10).** `review <slug>`; a subagent with `prompts/roles/reviewer.md` reviews `review_packet.md` (or you,
+   as if seeing it for the first time, saying so); `review <slug> --record …`; fix blockers/majors.
+8. **Deliver.** The `.build` files go to `Documents/My Games/Path of Exile 2/BuildPlanner/`; the guide is the
+   `.md`. Tell the user what is I/T and which checkpoints to watch.
+9. **Iterate (S11).** Feedback → `feedback.json` entries → the user agrees → `feedback apply` → `next` until done
+   (`docs/iteration.md`). Before touching the tree ask the character's level and the version they follow
+   (`character`). If the game refuses a file: `bisect`.
+
+Gear is out of scope: only the constraints the build imposes, as notes.
 
 ## Requirements
 
@@ -94,6 +112,7 @@ If it fails, stop and report the failing check to the user.
 | `pob <slug> [--alternatives] [--skill X] [--item "Weapon 1=Base"]` | Optional: PoB headless numbers for the tree (needs POB_PATH + lupa) |
 | `mechanics [term]` | Mechanics confirmed/refuted in game (`knowledge/mechanics.json`) |
 | `discover <slug> init/set/elicit/answer/show/confirm/recommend/choose` | For users who don't know what to play (`docs/discovery.md`) |
+| `ascendancy <slug> [--set "A, B, …"]` | List the ascendancy passives / write their allocation order |
 | `discover-eval` | Run the scripted discovery cases (writes `docs/discovery-eval.md`) |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
@@ -175,6 +194,11 @@ See `buildgen/model/ir.py` (docstring) for the full shape. The parts you will ed
 - `attr` is the choice on an attribute node: `Strength`, `Dexterity` or `Intelligence`.
 - Imported builds keep their original texts (`text_raw`, `text_mode: raw`). Editing a node's fields makes
   the CLI regenerate that node's text automatically.
+
+## Testing the instructions
+
+`docs/blind-test.md`: how to check, in a new conversation with only the zip, that an AI can go from a vague request
+to a delivered build and one iteration with these instructions alone.
 
 ## Design
 

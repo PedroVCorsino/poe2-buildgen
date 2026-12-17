@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poe2-buildgen"
-version = "0.9.0"
+version = "1.0.0"
 description = "Deterministic Path of Exile 2 build generator driven by any AI agent"
 requires-python = ">=3.10"
 dependencies = []

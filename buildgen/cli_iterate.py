@@ -464,7 +464,9 @@ def cmd_discover(args) -> int:
         _out(args, {"concepts": rows[:200], "count": len(rows)}, "\n".join(text) + f"\n({len(rows)} concepts)")
         return 0
     if args.action == "init":
+        from .workspace.workspace import user_defaults
         p = E.blank_preferences(args.request or "")
+        p["constraints"]["ban_mechanics"] = list(user_defaults().get("banned_mechanics") or [])
         _disc_save(slug, p)
         _out(args, p, f"wrote {_disc_path(slug)}: fill weights (-2..2, status stated/inferred), elements, defence, "
                       f"weapons, constraints from the user's words (or use: discover {slug} set …), then elicit")
@@ -571,6 +573,8 @@ def cmd_discover(args) -> int:
         spec["profile"] = prof
         spec["name"] = args.name or spec["discovery"]["skill_name"]
         spec["lang"] = args.lang
+        from .workspace.workspace import apply_user_defaults
+        spec = apply_user_defaults(spec)
         try:
             ws = Workspace.create(slug, spec)
         except WorkspaceError as e:
@@ -642,3 +646,64 @@ def cmd_discover_eval(args) -> int:
 
 def register_discover_eval(add) -> None:
     add("discover-eval", cmd_discover_eval, "run the scripted discovery cases and write docs/discovery-eval.md")
+
+
+# ---- ascendancy passives ------------------------------------------------------------------------
+def cmd_ascendancy(args) -> int:
+    """List the ascendancy's passives, or set the allocation order (2 paid points per trial)."""
+    ws = _ws(args.slug)
+    snap = load_snapshot()
+    ir = ws.ir()
+    asc_id = ir.get("ascendancy") or ws.spec.get("ascendancy")
+    asc = snap.ascendancies.get(asc_id or "")
+    if not asc:
+        print("error: the build has no ascendancy (ir.ascendancy / spec.ascendancy)", file=sys.stderr)
+        return 2
+    nodes = {sid: n for sid, n in snap.nodes.items() if n.get("ascendancy") == asc["name"]}
+    by_id = snap.nodes_by_id
+    if not args.set:
+        lines = [f"{asc['name']} passives (choose 8 paid points with the user; order = allocation order):"]
+        for sid, n in sorted(nodes.items(), key=lambda x: (x[1]["kind"] != "notable", x[1]["name"])):
+            nb = sorted(by_id[e]["name"] for e in n["edges"] if e in by_id and by_id[e].get("ascendancy") == asc["name"])
+            lines.append(f"  {n['name']} [{n['kind']}{', free' if n.get('isFreeAllocate') else ''}] ({sid}) — "
+                         f"{'; '.join(n.get('stats', []))} | next to: {', '.join(nb)}")
+        lines.append(f"then: python -m buildgen ascendancy {args.slug} --set \"Name 1, Name 2, …\"")
+        _out(args, {"nodes": nodes}, "\n".join(lines))
+        return 0
+    names = [x.strip() for x in args.set.split(",") if x.strip()]
+    lookup = {n["name"].lower(): sid for sid, n in nodes.items() if n["kind"] != "ascendancy_start"}
+    chosen = []
+    for x in names:
+        sid = x if x in nodes else lookup.get(x.lower())
+        if not sid:
+            print(f"error: '{x}' is not a passive of {asc['name']} (see: ascendancy {args.slug})", file=sys.stderr)
+            return 1
+        chosen.append(sid)
+    entries = [{"sid": asc["start"], "trial": 1, "free": True}]
+    paid = 0
+    for sid in chosen:
+        n = nodes[sid]
+        free = bool(n.get("isFreeAllocate") or n.get("isMultipleChoiceOption"))
+        trial = paid // 2 + 1 if not free else max(1, (paid + 1) // 2 + (0 if paid % 2 else 1)) if paid else 1
+        e = {"sid": sid, "trial": min(4, trial), "free": free}
+        if not free:
+            paid += 1
+            e["index"] = paid
+        e["note"] = f"{n['name']}: " + "; ".join(n.get("stats", []))
+        entries.append(e)
+    if paid > 8:
+        print(f"error: {paid} paid points (max 8)", file=sys.stderr)
+        return 1
+    ir["tree"]["ascendancy"] = entries
+    from .model.ir import save_ir
+    save_ir(ir, ws.version_dir() / "ir.json")
+    ws.changelog(f"v{ws.current()}: ascendancy passives set ({paid} paid)")
+    _out(args, {"ascendancy": entries}, f"v{ws.current()}: {paid} paid ascendancy points written; "
+                                         f"run: python -m buildgen render {args.slug}")
+    return 0
+
+
+def register_ascendancy(add) -> None:
+    p = add("ascendancy", cmd_ascendancy, "list the ascendancy passives or set their allocation order")
+    p.add_argument("slug")
+    p.add_argument("--set", help='comma-separated names in allocation order (2 paid points per trial)')

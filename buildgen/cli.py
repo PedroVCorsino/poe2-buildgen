@@ -147,6 +147,8 @@ def cmd_new(args) -> int:
     spec = {"name": args.name, "lang": args.lang, "class": cls["name"], "ascendancy": args.ascendancy, "source": "new"}
     if args.spec:
         spec = {**json.loads(Path(args.spec).read_text(encoding="utf-8")), **{k: v for k, v in spec.items() if v}}
+    from .workspace.workspace import apply_user_defaults
+    spec = apply_user_defaults(spec)
     ws = Workspace.create(slug, spec)
     v = ws.add_version(ir, "created empty build")
     _out(args, {"slug": slug, "version": v, "ir": str(ws.version_dir(v) / "ir.json")},
@@ -782,6 +784,11 @@ def cmd_next(args) -> int:
             else:
                 step = {"stage": "S1", "action": "write spec.json (class, ascendancy, profile, objective; docs/spec.md)",
                         "command": f"edit builds/{args.slug}/spec.json, then python -m buildgen next {args.slug}"}
+        elif not ws.ir().get("tree", {}).get("nodes") and ws.spec.get("class") and ws.spec.get("profile"):
+            step = {"stage": "S4", "action": "the tree is empty: confirm the profile with the user, show the trade-off, "
+                                             "build the tree",
+                    "command": f"python -m buildgen optimize {args.slug} --pareto ; then python -m buildgen optimize "
+                               f"{args.slug} --alpha <chosen>"}
         elif not (vdir / "report.json").exists():
             step = {"stage": "S7/S8", "action": "render and validate", "command": f"python -m buildgen render {args.slug}"}
         else:
@@ -791,6 +798,11 @@ def cmd_next(args) -> int:
                 step = {"stage": "S7", "action": "fix validation errors", "files": bad,
                         "command": f"read builds/{args.slug}/versions/v{v}/report.json, edit ir.json, "
                                    f"then python -m buildgen render {args.slug}"}
+            elif ws.ir().get("ascendancy") and len(ws.ir()["tree"].get("ascendancy", [])) <= 1:
+                step = {"stage": "S6", "action": "choose the ascendancy passives with the user (8 paid points, "
+                                                 "allocation order = trial order)",
+                        "command": f"python -m buildgen ascendancy {args.slug} ; then python -m buildgen ascendancy "
+                                   f"{args.slug} --set \"…\" ; python -m buildgen render {args.slug}"}
             elif len(ws.ir().get("skills", [])) <= 1 and not any(sk.get("supports") for sk in ws.ir().get("skills", [])):
                 step = {"stage": "S2", "action": "choose the skill set with the user (clear, single target, movement, "
                                                  "buffs), then supports",
@@ -839,7 +851,8 @@ def main(argv: list[str] | None = None) -> int:
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
     from .cli_iterate import register as register_iteration, register_discover, register_pob, register_respec
     register_discover(add)
-    from .cli_iterate import register_discover_eval
+    from .cli_iterate import register_ascendancy, register_discover_eval
+    register_ascendancy(add)
     register_discover_eval(add)
     register_iteration(add)
     register_respec(add)

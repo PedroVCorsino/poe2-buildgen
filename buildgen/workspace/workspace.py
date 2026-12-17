@@ -438,6 +438,27 @@ class Workspace:
         return lang in available_languages()
 
 
+def user_defaults() -> dict:
+    """profile/local.json (not committed): the user's standing preferences, applied to new specs."""
+    p = ROOT / "profile" / "local.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def apply_user_defaults(spec: dict) -> dict:
+    d = user_defaults()
+    if not d:
+        return spec
+    spec.setdefault("lang", d.get("lang", "en"))
+    cons = spec.setdefault("constraints", {})
+    cons["banned_mechanics"] = sorted(set(cons.get("banned_mechanics") or []) | set(d.get("banned_mechanics") or []))
+    dd = d.get("defaults") or {}
+    spec.setdefault("horizon", {"mode": dd.get("horizon", "full"), "to_level": 96})
+    spec.setdefault("respec", {"policy": dd.get("respec", "none")})
+    if d.get("input"):
+        spec.setdefault("input", d["input"])
+    return spec
+
+
 def tree_proxies(snap, spec: dict, sids) -> dict | None:
     """Heuristic damage/survival proxies (I) of a set of passives under a spec (None without class/profile)."""
     if not spec.get("class") or not spec.get("profile"):

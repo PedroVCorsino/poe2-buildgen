@@ -1,2 +1,2 @@
 """PoE2 build generator. See AGENTS.md."""
-__version__ = "0.9.0"
+__version__ = "1.0.0"
