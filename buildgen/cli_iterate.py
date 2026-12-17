@@ -265,3 +265,92 @@ def register(add) -> None:
     p.add_argument("--version", type=int)
     p.add_argument("--file", help="file name inside the version folder (default: the Full variant)")
     p.add_argument("--report", help='results of the last round, e.g. "A=ok,B=fail,C=ok,D=ok,E=fail"')
+
+
+# ---- respec plans (step 7) --------------------------------------------------------------------
+def _respec_options(snap, spec, ir, args, time_limit) -> tuple[dict, list[str]]:
+    """{name: respec levels} to compare, from the arguments or the spec."""
+    from .optimize.eras import auto_candidates, campaign_end_level, compare, free_levels, plan_eras, plan_none, to_level_of
+    notes = []
+    opts: dict[str, list[int]] = {}
+    if args.at:
+        opts["respec at " + ", ".join(map(str, args.at))] = list(args.at)
+    if args.free:
+        opts["free (respec every phase)"] = free_levels(None, to_level_of(spec))
+    if args.auto:
+        cands = auto_candidates(spec, ir)
+        none = plan_none(snap, spec, time_limit / 3)
+        singles = {c: plan_eras(snap, spec, [c], time_limit=time_limit / max(1, len(cands))) for c in cands}
+        res = compare(snap, spec, none.eras[0].order, {str(c): p for c, p in singles.items()})
+        gw = float((spec.get("respec") or {}).get("gold_weight", 0.002))
+
+        def value(r):
+            return r["leveling_gain"] + r["endgame_gain"] - gw * r["gold"] / 1000.0
+        ranked = sorted(cands, key=lambda c: -value(res["plans"][str(c)]))
+        notes.append("auto candidates (gain − gold weight): " + ", ".join(
+            f"{c}: {value(res['plans'][str(c)]):+.3f}" for c in ranked))
+        if args.auto == 1:
+            opts[f"auto: respec at {ranked[0]}"] = [ranked[0]]
+        else:
+            top = ranked[:4]
+            pairs = [sorted((a, b)) for i, a in enumerate(top) for b in top[i + 1:] if abs(a - b) >= 8]
+            best = None
+            for pr in pairs:
+                p = plan_eras(snap, spec, pr, time_limit=time_limit / max(1, len(pairs)))
+                r = compare(snap, spec, none.eras[0].order, {"x": p})["plans"]["x"]
+                if best is None or value(r) > best[0]:
+                    best = (value(r), pr)
+            if best:
+                opts[f"auto: respec at {best[1][0]} and {best[1][1]}"] = best[1]
+    if not opts:
+        pts = [p["at_level"] for p in (spec.get("respec") or {}).get("points", []) if isinstance(p.get("at_level"), int)]
+        lv = pts or [campaign_end_level() + 1]
+        opts["respec at " + ", ".join(map(str, lv))] = lv
+        if not pts:
+            notes.append(f"no respec levels given: comparing one respec right after the campaign (level {lv[0]}, I)")
+    return opts, notes
+
+
+def cmd_respec_plan(args) -> int:
+    from .optimize.eras import compare, format_comparison, plan_eras, plan_none
+    ws = _ws(args.slug)
+    snap = load_snapshot()
+    spec = ws.spec
+    if not spec.get("class") or not spec.get("profile"):
+        print("error: spec.json needs class and profile (docs/spec.md)", file=sys.stderr)
+        return 2
+    ir = ws.ir() if ws.current() else None
+    if args.migrate:
+        from .iterate.character import allocated_prefix
+        ch = ws.character
+        if not ch:
+            print("error: --migrate needs the character: python -m buildgen character <slug> --level N --version V",
+                  file=sys.stderr)
+            return 2
+        prefix, attrs = allocated_prefix(ch, ws.ir(int(ch["version"])), snap)
+        plan = plan_eras(snap, spec, [int(ch["level"])], time_limit=args.time, prefix=prefix, prefix_attrs=attrs,
+                         fixed_first_era=True)
+        follow = [n["sid"] for n in ws.ir(int(ch["version"]))["tree"]["nodes"]]
+        res = compare(snap, spec, follow, {f"migrate now (level {ch['level']})": plan})
+        text = [f"Keep following v{ch['version']} vs respec now to the endgame tree (heuristic proxies, I):",
+                format_comparison(res, snap)]
+        _out(args, res, "\n".join(text))
+        return 0
+    opts, notes = _respec_options(snap, spec, ir, args, args.time)
+    none = plan_none(snap, spec, args.time / (len(opts) + 1))
+    plans = {name: plan_eras(snap, spec, lv, time_limit=args.time / (len(opts) + 1)) for name, lv in opts.items()}
+    res = compare(snap, spec, none.eras[0].order, plans)
+    text = notes + ["vs no respec (same machinery; scores are heuristic proxies, I):", format_comparison(res, snap),
+                    "To use one: set spec.respec (policy points, points [{at_level: N}]) and run optimize."]
+    _out(args, res, "\n".join(text))
+    return 0
+
+
+def register_respec(add) -> None:
+    p = add("respec-plan", cmd_respec_plan, "compare no respec with respec plans (gain x gold); writes nothing")
+    p.add_argument("slug")
+    p.add_argument("--at", type=int, action="append", help="respec level (repeatable)")
+    p.add_argument("--auto", type=int, choices=[1, 2], help="choose the best 1 or 2 respec levels")
+    p.add_argument("--free", action="store_true", help="upper bound: respec at every phase")
+    p.add_argument("--migrate", action="store_true", help="the character respecs now to the endgame tree")
+    p.add_argument("--time", type=float, default=20.0)

@@ -293,10 +293,12 @@ class Workspace:
         report_path = vdir / "report.json"
         validation = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
         files = {}
-        for v in ("full", "by_level"):
-            fn = file_name(ir, v, lang if self._has_builtin(lang) else "en")
-            if (vdir / fn).exists():
-                files[v] = fn
+        name_lang = lang if self._has_builtin(lang) else "en"
+        for i, view in enumerate(self.era_views(ir, name_lang)):
+            for v in ("full", "by_level"):
+                fn = file_name(view, v, name_lang)
+                if (vdir / fn).exists():
+                    files[f"{v}#{i}" if ir.get("eras") else v] = fn
         spec = self.spec if (self.path / "spec.json").exists() else {}
         v_here = int(vdir.name[1:])
         revs = [e for e in self.feedback if e.get("status") == "applied"
@@ -369,7 +371,9 @@ class Workspace:
         locale_dir = self.path / "locales"
         lang = ir["meta"].get("lang", "en")
 
-        outputs = {v: vdir / file_name(ir, v, lang if (self._has_builtin(lang)) else "en") for v in variants}
+        name_lang = lang if self._has_builtin(lang) else "en"
+        views = self.era_views(ir, name_lang)
+        outputs = {(i, v): vdir / file_name(view, v, name_lang) for i, view in enumerate(views) for v in variants}
         for v in variants:
             if v not in VARIANTS:
                 raise WorkspaceError(f"unknown variant {v}")
@@ -379,8 +383,8 @@ class Workspace:
                            outputs=list(outputs.values()))
 
         def do_emit():
-            for v, out in outputs.items():
-                out.write_text(dumps_build(emit_build(ir, v, locale_dir=locale_dir if locale_inputs else None)),
+            for (i, v), out in outputs.items():
+                out.write_text(dumps_build(emit_build(views[i], v, locale_dir=locale_dir if locale_inputs else None)),
                                encoding="utf-8")
             return [o.name for o in outputs.values()]
 
@@ -395,7 +399,7 @@ class Workspace:
             from ..iterate.locks import check_locks
             reports = {}
             lock_findings = check_locks(ir, self.locks, snap)
-            for v, out in outputs.items():
+            for (i, v), out in outputs.items():
                 rep = validate_build(json.loads(out.read_text(encoding="utf-8")), snap,
                                      corpus_dir=CORPUS_DIR, filename=out.name)
                 for f in lock_findings:
@@ -411,6 +415,17 @@ class Workspace:
                 (vdir / "diff.md").write_text(diff_versions(self.ir(prev), ir, self.diff_context()), encoding="utf-8")
         return {"version": vdir.name, "emitted": emitted, "validated": validated,
                 "files": [o.name for o in outputs.values()], "ok": result}
+
+    @staticmethod
+    def era_views(ir: dict, lang: str) -> list[dict]:
+        """One IR per era (each emitted as its own .build files), or [ir] when there are no eras."""
+        if not ir.get("eras"):
+            return [ir]
+        from ..buildfile.locale import Locale
+        from ..optimize.eras import era_ir
+        loc = Locale(lang)
+        return [era_ir(ir, i, loc.t("era.label", n=e["id"], a=e["levels"][0], b=e["levels"][1]))
+                for i, e in enumerate(ir["eras"])]
 
     def diff_context(self) -> dict:
         ch = self.character

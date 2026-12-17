@@ -344,6 +344,62 @@ def _plan_summary(plan, snap) -> str:
     return "\n".join(lines)
 
 
+def _optimize_eras(args, ws, snap, spec) -> int:
+    """Respec policy points/free, or migration of the current character: one tree per era."""
+    import copy
+    from .iterate.character import allocated_prefix
+    from .iterate.locks import optimizer_terms
+    from .model.ir import new_ir
+    from .optimize.eras import apply_eras_to_ir, campaign_end_level, free_levels, plan_eras, to_level_of
+    keep, ban = optimizer_terms(ws.locks)
+    respec = spec.get("respec") or {}
+    prefix, attrs, fixed = None, None, False
+    ch = ws.character
+    if args.migrate:
+        if not ch:
+            print("error: --migrate needs the character (python -m buildgen character <slug> ...)", file=sys.stderr)
+            return 2
+        prefix, attrs = allocated_prefix(ch, ws.ir(int(ch["version"])), snap)
+        levels, fixed = [int(ch["level"])], True
+    elif respec.get("policy") == "free":
+        levels = free_levels(None, to_level_of(spec))
+    else:
+        levels = [p["at_level"] for p in respec.get("points", []) if isinstance(p.get("at_level"), int)]
+        if not levels:
+            levels = [campaign_end_level() + 1]
+        if ch and not args.ignore_character and int(ch["level"]) < min(levels):
+            prefix, attrs = allocated_prefix(ch, ws.ir(int(ch["version"])), snap)
+    try:
+        plan = plan_eras(snap, spec, levels, alpha=args.alpha, time_limit=args.time, prefix=prefix,
+                         prefix_attrs=attrs, fixed_first_era=fixed, extra_required=keep, extra_banned=ban)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    cur = ws.current()
+    base = ws.ir() if cur else new_ir(spec.get("name", args.slug), snap.commit, spec.get("lang", "en"))
+    ir = copy.deepcopy(base)
+    ir["meta"]["lang"] = spec.get("lang", ir["meta"].get("lang", "en"))
+    if not ir["tree"].get("start"):
+        ir["tree"]["start"] = {"sid": snap.class_info(spec["class"])["start"]}
+    ir["ascendancy"] = ir.get("ascendancy") or spec.get("ascendancy")
+    apply_eras_to_ir(ir, plan, snap, ir["meta"]["lang"])
+    what = "migration" if fixed else f"respec at {', '.join(map(str, levels))}"
+    v = ws.add_version(ir, f"{len(plan.eras)} eras ({what}); ~{plan.gold_total} gold")
+    if cur and (ws.version_dir(cur) / "prose").is_dir():
+        shutil.copytree(ws.version_dir(cur) / "prose", ws.version_dir(v) / "prose")
+    ws.clear_pending("S4", v, f"eras: {what}")
+    res = ws.render(v, ("full", "by_level"))
+    lines = [f"v{v}: {len(plan.eras)} eras ({what}), alpha {plan.alpha}, ~{plan.gold_total} gold in total (I)"]
+    for e in plan.eras:
+        lines.append(f"  era {e.id}: lvl {e.start}-{e.end}, {len(e.order)} passives"
+                     + (f"; respec at {e.respec['at_level']}: refund {len(e.respec['refund'])}, take "
+                        f"{len(e.respec['allocate'])}, ~{e.respec['gold']} gold" if e.respec else ""))
+    lines += [f"  warning: {w}" for w in plan.warnings]
+    lines.append(f"files: {', '.join(res['files'])} · valid: {res['ok']}")
+    _out(args, {"version": v, "eras": [e.__dict__ for e in plan.eras], "render": res}, "\n".join(lines))
+    return 0
+
+
 def cmd_optimize(args) -> int:
     import copy
     from .model.ir import new_ir
@@ -383,6 +439,9 @@ def cmd_optimize(args) -> int:
         _out(args, {"frontier": rows}, "\n".join(text))
         return 0
     from .iterate.locks import optimizer_terms
+    policy = (spec.get("respec") or {}).get("policy", "none")
+    if policy in ("points", "free") or args.migrate:
+        return _optimize_eras(args, ws, snap, spec)
     from .optimize.sequence import STABILITY, affected_nodes
     keep, ban = optimizer_terms(ws.locks)
     prior, affected, prefix, pattrs, mu = None, set(), [], {}, 0.0
@@ -689,6 +748,11 @@ def cmd_next(args) -> int:
                                + (f"  (keeps the {ch['level']}-level character's allocated passives; stability "
                                   f"{(ws.spec.get('iteration') or {}).get('stability', 'high')})" if ch else ""),
                     "note": "needs spec.json with class and profile (docs/spec.md); show the user diff.md afterwards"}
+        elif v and (ws.spec.get("respec") or {}).get("policy", "none") in ("points", "free") \
+                and not ws.ir().get("eras"):
+            step = {"stage": "S4", "action": "the spec asks for respecs but the current version has one tree",
+                    "command": f"python -m buildgen respec-plan {args.slug} (show gain x gold to the user), then "
+                               f"python -m buildgen optimize {args.slug}"}
         elif not v:
             step = {"stage": "S1", "action": "no version yet", "command": "import a .build or wait for S1/S4"}
         elif not (vdir / "report.json").exists():
@@ -740,8 +804,9 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
-    from .cli_iterate import register as register_iteration
+    from .cli_iterate import register as register_iteration, register_respec
     register_iteration(add)
+    register_respec(add)
     p = add("ingest", cmd_ingest, "rebuild the data snapshot from a Path of Building PoE2 checkout")
     p.add_argument("--pob", required=True, help="path to a PathOfBuilding-PoE2 checkout")
     p.add_argument("--tree-version", default="1_0")
@@ -806,6 +871,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stability", choices=["none", "low", "medium", "high"],
                    help="how much to keep the current tree (default: spec.iteration.stability or high)")
     p.add_argument("--fresh", action="store_true", help="ignore the current version: optimize from scratch")
+    p.add_argument("--migrate", action="store_true",
+                   help="respec the character now (character.json) to the endgame tree: 2 eras")
     p.add_argument("--ignore-character", action="store_true",
                    help="do not keep the character's allocated passives (only with a respec)")
     p = add("bench", cmd_bench, "compare the optimizer with hand-made routes (examples/benchmarks)")

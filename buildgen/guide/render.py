@@ -224,16 +224,58 @@ class GuideRenderer:
             lines += [f"### {self.t('h.checkpoints')}", "", *cp]
         return lines + ["---", ""]
 
+    def _eras(self):
+        return self.ir.get("eras") or []
+
+    def _era_loop(self, body_fn, with_respec: bool = False) -> list[str]:
+        """Run a section body once per era (self.nodes switched to that era's passives)."""
+        out = []
+        keep = self.nodes
+        for i, era in enumerate(self._eras()):
+            if with_respec and era.get("respec"):
+                out += self.respec_block(era)
+            self.nodes = era["nodes"]
+            a, b = era["levels"]
+            out += [f"### {self.t('h.era', n=era['id'], a=a, b=b)}", ""]
+            out += body_fn(f"-e{era['id']}")
+        self.nodes = keep
+        return out
+
+    def respec_block(self, era: dict) -> list[str]:
+        r = era["respec"]
+        def names(xs):
+            from collections import Counter
+            c = Counter(self.node_name(x) for x in xs)
+            return ", ".join(f"{k} ×{v}" if v > 1 else k for k, v in sorted(c.items())) or self.t("none")
+        lvl = r["at_level"]
+        gems = sorted({self.gem_name(s["id"]) for s in self.ir.get("skills", [])
+                       if (s.get("levels") or [1, 100])[0] == lvl or (s.get("levels") or [1, 100])[1] + 1 == lvl})
+        lines = [self.t("respec_refund", n=len(r["refund"]), names=names(r["refund"])),
+                 self.t("respec_take", n=len(r["allocate"]), names=names(r["allocate"])),
+                 self.t("respec_gold", gold=f"{r['gold']:,}".replace(",", "."), price=f"{r['price']:,}".replace(",", "."),
+                        level=lvl)]
+        if gems:
+            lines.append(self.t("respec_gems", names=", ".join(gems)))
+        return [f"### {self.t('h.respec', level=lvl)}", ""] + self.gen(f"respec-{lvl}", ["- " + x for x in lines])
+
     def tree(self) -> list[str]:
         lines = [f"## {self.t('h.tree')}", ""]
+        if self._eras():
+            lines += self._era_loop(self._tree_body, with_respec=True)
+        else:
+            lines += self._tree_body("")
+        return lines + self.prose("tree") + ["---", ""]
+
+    def _tree_body(self, suffix: str) -> list[str]:
+        lines = []
         rows, count = [], 0
         for label, items in self.phases():
             count += len(items)
             last = self.node_level(*items[-1])
             big = [self.node_name(n["sid"]) for _, n in items if self.is_big(n["sid"])]
             rows.append([self.t("phase_cell", phase=label, level=last), count, " → ".join(big) or "—"])
-        lines += self.gen("phases", _table([self.t("col.phase"), self.t("col.points"), self.t("col.notables")],
-                                           rows))
+        lines += self.gen("phases" + suffix, _table([self.t("col.phase"), self.t("col.points"),
+                                                     self.t("col.notables")], rows))
         if self.ws_nodes:
             ws_rows = []
             for w in self.ws_nodes:
@@ -243,9 +285,9 @@ class GuideRenderer:
             lines += [f"### {self.t('h.weapon_sets')}", ""]
             lines += self.gen("weapon_sets", _table([self.t("col.set"), "#", "lvl", self.t("col.node"),
                                                      self.t("col.effect")], ws_rows))
-        lines += [f"### {self.t('h.sums')}", "", self.t("sums_note"), ""]
-        lines += self.gen("sums", self.sums_table())
-        return lines + self.prose("tree") + ["---", ""]
+        lines += [f"{'####' if suffix else '###'} {self.t('h.sums')}", "", self.t("sums_note"), ""]
+        lines += self.gen("sums" + suffix, self.sums_table())
+        return lines
 
     def sums_table(self, top: int = 14) -> list[str]:
         """Cumulative per-phase totals of the largest modeled tree modifiers (no items)."""
@@ -284,6 +326,11 @@ class GuideRenderer:
         return _cell(" ".join(parts))
 
     def attributes(self) -> list[str]:
+        lines = [f"## {self.t('h.attributes')}", ""]
+        lines += self._era_loop(self._attributes_body) if self._eras() else self._attributes_body("")
+        return lines + ["---", ""]
+
+    def _attributes_body(self, suffix: str) -> list[str]:
         prof = Profile.from_dict(self.gi.profile or {})
         cls = self.snap.class_info(self.cls_name) if self.cls_name else None
         base = {a: ((cls or {}).get("base", {}).get(a) or 0) for a in ("str", "dex", "int")}
@@ -308,11 +355,9 @@ class GuideRenderer:
                 mark = " ⚠" if req > have[a] else ""
                 cells.append(f"{_fmt_num(have[a])} / {req}{mark}")
             rows.append([self.t("phase_cell", phase=label, level=lvl)] + cells)
-        lines = [f"## {self.t('h.attributes')}", ""]
         choice_txt = ", ".join(f"{v}× +5 {ATTR_SHORT[a]}" for a, v in choices.items() if v) or self.t("none")
-        lines += self.gen("attributes", [self.t("attr_choices", choices=choice_txt), "", self.t("attr_note"), "",
-                                         *_table([self.t("col.phase"), "Str", "Dex", "Int"], rows)])
-        return lines + ["---", ""]
+        return self.gen("attributes" + suffix, [self.t("attr_choices", choices=choice_txt), "", self.t("attr_note"), "",
+                                                *_table([self.t("col.phase"), "Str", "Dex", "Int"], rows)])
 
     def defense(self) -> list[str]:
         body = self.prose("defense")
@@ -358,7 +403,14 @@ class GuideRenderer:
     def files(self) -> list[str]:
         meta = self.ir["meta"]
         names = self.gi.files or {v: file_name(self.ir, v, self.gi.lang) for v in ("full", "by_level")}
-        lines = [f"- **`{fn}`:** {self.t('file.' + v)}" for v, fn in names.items()]
+        lines = []
+        for v, fn in names.items():
+            kind, _, era = v.partition("#")
+            extra = ""
+            if era and self._eras():
+                e = self._eras()[int(era)]
+                extra = f" ({self.t('h.era', n=e['id'], a=e['levels'][0], b=e['levels'][1])})"
+            lines.append(f"- **`{fn}`:** {self.t('file.' + kind)}{extra}")
         n_sup = sum(len(s.get("supports", [])) for s in self.ir.get("skills", []))
         lines += ["", self.t("files_contents", nodes=len(self.nodes), ws=len(self.ws_nodes),
                              asc=self.asc_id or "-", skills=len(self.ir.get("skills", [])), supports=n_sup,
@@ -375,6 +427,11 @@ class GuideRenderer:
 
     def appendix(self) -> list[str]:
         lines = [f"## {self.t('h.appendix', n=len(self.nodes))}", ""]
+        if self._eras():
+            return lines + self._era_loop(self._appendix_body)
+        return lines + self._appendix_body("")
+
+    def _appendix_body(self, suffix: str) -> list[str]:
         body = []
         for label, items in self.phases():
             body += [f"**{label}**", ""]
@@ -388,7 +445,7 @@ class GuideRenderer:
                     eff = _cell(self.node_effect(n["sid"]))
                 rows.append([n.get("order", i + 1), self.node_level(i, n), name, eff])
             body += _table(["#", "lvl", self.t("col.node"), self.t("col.effect")], rows) + [""]
-        return lines + self.gen("appendix", body)
+        return self.gen("appendix" + suffix, body)
 
     def render(self) -> str:
         parts = [self.header(), self.how_it_works(), self.ascendancy(), self.skills(), self.tree(),

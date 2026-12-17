@@ -280,7 +280,8 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
     asc_name = snap.ascendancies.get(spec.get("ascendancy") or "", {}).get("name")
     cons = spec.get("constraints") or {}
     horizon = spec.get("horizon") or {}
-    to_level = int(horizon.get("to_level", 96))
+    to_level = int(horizon.get("to_level") or (model.get("campaign_end_level", 63) if horizon.get("mode") == "campaign"
+                                               else 96))
     # Weapon set nodes (only when the spec asks for them) are paid from the same pool: regular + max(set1, set2).
     ws_alloc = {int(k): min(int(v), weapon_set_points_at_level(to_level, model))
                 for k, v in (spec.get("weapon_set_allocation") or {}).items() if int(v) > 0}
@@ -307,21 +308,32 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
         alphas = sorted({round(max(0.05, min(0.95, a0 + d)), 2) for d in (-0.1, 0.0, 0.1)})
     cands = []
     ev0 = Evaluator(snap, prof, cls_name, a0, model)
+    anchor = int(model.get("campaign_end_level", 63))
     for a in alphas:
         ev = Evaluator(snap, prof, cls_name, a, model)
         warm = set(prior_order) | {space.start} if prior_order else None
         S = optimize(space, ev, budget, to_level, time_limit / len(alphas), warm_start=warm)
+        orders = []
         if prior_order:
-            order = sequence_stable(space, ev0, S, prior_order, locked_prefix)
+            orders.append(sequence_stable(space, ev0, S, prior_order, locked_prefix))
         elif locked_prefix:
-            order = _sequence_with_prefix(space, ev0, S, locked_prefix)
+            orders.append(_sequence_with_prefix(space, ev0, S, locked_prefix))
         else:
-            order = sequence(space, ev0, S)
+            orders.append(sequence(space, ev0, S))
+            if mode != "endgame" and to_level > anchor + 5 and points_at_level(anchor) < budget:
+                # Anchored order: first the best subset of S for the end of the campaign, then the rest.
+                # Greedy level-by-level ordering of a long-horizon tree can lag during the campaign.
+                from .search import with_refund_penalty
+                T1 = optimize(with_refund_penalty(space, S, 1.0), ev0, points_at_level(anchor), anchor,
+                              time_limit / (3 * len(alphas)))
+                if T1 <= S:
+                    orders.append(sequence_stable(space, ev0, S, sequence(space, ev0, T1)))
         t_end = totals_of(space, S)
-        cands.append({"alpha": a, "nodes": S, "order": order, "end": ev0.score(t_end, to_level),
-                      "D": ev0.damage(t_end), "E": ev0.survival(t_end, to_level)})
+        for order in orders:
+            cands.append({"alpha": a, "nodes": S, "order": order, "end": ev0.score(t_end, to_level),
+                          "D": ev0.damage(t_end), "E": ev0.survival(t_end, to_level)})
     # leveling quality: prefix score at checkpoints, relative to the best candidate at that checkpoint
-    if mode != "endgame" and len(cands) > 1:
+    if mode != "endgame" and len(cands) > 1 and not prior_order:
         for lv in CHECKPOINT_LEVELS:
             n = points_at_level(lv)
             vals = [ev0.score(totals_of(space, c["order"][:n]), lv) for c in cands]

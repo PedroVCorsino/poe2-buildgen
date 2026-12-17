@@ -230,5 +230,7 @@
     24
    ]
   ]
- }
+ },
+ "campaign_end_level": 63,
+ "_doc_campaign_end_level": "Level at which the campaign usually ends (I: the hand-made builds put the end of acts 5-6 at ~63). Used by horizon 'campaign' and as a respec candidate."
 }

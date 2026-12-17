@@ -73,5 +73,12 @@
  "guide.h.revisions": "Revisions",
  "guide.col.version": "Version",
  "guide.col.feedback": "Feedback",
- "guide.col.changes": "What changed"
+ "guide.col.changes": "What changed",
+ "era.label": "Era {n} lvl {a}-{b}",
+ "guide.h.era": "Era {n} · lvl {a}–{b}",
+ "guide.h.respec": "Respec at level {level}",
+ "guide.respec_refund": "Refund {n} passive(s): {names}",
+ "guide.respec_take": "Take {n} passive(s): {names}",
+ "guide.respec_gold": "Estimated gold: ~{gold} ({price} per point at level {level}; PoB price table, I)",
+ "guide.respec_gems": "Gems that start or stop at this level: {names}"
 }

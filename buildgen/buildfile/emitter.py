@@ -33,6 +33,8 @@ def build_title(ir: dict, variant: str, loc: Locale, with_version: bool = True) 
     name = meta["name"]
     if with_version and meta.get("version", 1) > 1:
         name = f"{name} v{meta['version']}"
+    if meta.get("era_label"):
+        name = f"{name} {meta['era_label']}"
     return f"{name} ({loc.t('variant.' + variant)})"
 
 

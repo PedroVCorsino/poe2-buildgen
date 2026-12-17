@@ -13,7 +13,7 @@ judgment in a file the CLI validates. Outputs are:
 - `.build` files for the in-game Build Planner (`Documents/My Games/Path of Exile 2/BuildPlanner/`)
 - a guide in Markdown: tables generated from the build + prose you write in slots
 
-## Status of this version (0.6.0) — read before promising anything
+## Status of this version (0.7.0) — read before promising anything
 
 | Capability | Status |
 |---|---|
@@ -26,7 +26,8 @@ judgment in a file the CLI validates. Outputs are:
 | Passive text → structured modifiers (S3), coverage report, rule proposals, build totals | ✅ (95% of Warrior+Shadow text, 91% of the whole tree; see `docs/stats.md`) |
 | Discovery / recommendation (S1a), brief (S1) | ❌ not yet |
 | Tree optimizer (S4), level sequencing (S5), attribute choices; horizons `full` and `endgame`, respec `none` | ✅ heuristic model — see `docs/optimizer.md` for limits |
-| Ascendancy node choice, respec plans, horizon `campaign` | ❌ not yet |
+| Respec plans (eras, gold cost, auto levels, migration), horizon `campaign` | ✅ heuristic (`docs/respec.md`) |
+| Ascendancy node choice (optimizer) | ❌ not yet: choose with the user, write `tree.ascendancy` |
 | Gem rules: support compatibility, unlock level by tier, weapons, families, limits, Spirit | ✅ (`docs/gems.md`) |
 | Support ranking (shortlist) and profile hints from gems | ✅ heuristic — most real choices are "mechanic" supports the ranker does not score |
 | Points per level check in the validator (regular + weapon set points) | ✅ warnings (quest-point timing is an estimate) |
@@ -87,6 +88,8 @@ If it fails, stop and report the failing check to the user.
 | `lock <slug> --node X / --gem Y / --button "Skill=RT" [--ban]`, `unlock`, `locks` | Decisions regeneration must keep |
 | `optimize <slug> [--stability high\|medium\|low\|none] [--fresh]` | With a current version: change the tree as little as possible |
 | `bisect <slug>` / `bisect <slug> --report "A=ok,B=fail"` | Find what makes the game refuse a `.build` |
+| `respec-plan <slug> [--at N] [--auto 1\|2] [--free] [--migrate]` | Gain × gold of respec plans vs none (writes nothing) |
+| `optimize <slug> --migrate` | Respec the character now to the endgame tree (2 eras) |
 | `mechanics [term]` | Mechanics confirmed/refuted in game (`knowledge/mechanics.json`) |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
