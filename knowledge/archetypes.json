@@ -1,0 +1,23 @@
+{
+ "_doc": "Curated annotations for discovery (step 9). class_weapons: weapons each class's starting area favours (I). ascendancy_notes/concepts: 'adjust' sets feature values 0..1 (ascendancy notes are averaged with the data proxies; concept notes replace them). label F = confirmed by playing, I = inference. Game feedback should update these (and turn I into F).",
+ "class_weapons": {
+  "Warrior": ["mace"], "Ranger": ["bow"], "Huntress": ["spear"], "Mercenary": ["crossbow"],
+  "Monk": ["quarterstaff"], "Witch": ["caster", "minion"], "Sorceress": ["caster"], "Druid": ["talisman", "caster"],
+  "Duelist": ["sword"], "Shadow": ["dagger", "claw"]
+ },
+ "ascendancy_notes": {
+  "Warrior3": {"label": "F", "source": "played (Cinder Anvil)", "note": "Smith of Kitava: armour-heavy, body armour driven, very sturdy; slow, heavy hits", "adjust": {"tank": 0.9, "speed": 0.25}},
+  "Warrior1": {"label": "I", "source": "ascendancy texts", "note": "Titan: big slams and stun, sturdy, slow", "adjust": {"tank": 0.85, "speed": 0.2}},
+  "Monk2": {"label": "I", "source": "ascendancy texts + community", "note": "Invoker: elemental quarterstaff strikes that read like spells; fast", "adjust": {"magic": 0.8, "speed": 0.8}},
+  "Ranger1": {"label": "I", "source": "ascendancy texts", "note": "Deadeye: projectiles and movement, far range", "adjust": {"range": 1.0, "speed": 0.75}},
+  "Sorceress1": {"label": "I", "source": "ascendancy texts", "note": "Stormweaver: elemental spellcaster", "adjust": {"magic": 1.0}},
+  "Witch3": {"label": "I", "source": "ascendancy texts", "note": "Lich: chaos/energy-shield spellcaster", "adjust": {"magic": 1.0}},
+  "Witch1": {"label": "I", "source": "ascendancy texts", "note": "Infernalist: fire and demonic minions", "adjust": {"magic": 0.9}}
+ },
+ "concepts": [
+  {"ascendancy": "Warrior3", "skill": "Rolling Slam", "label": "F", "source": "played (Cinder Anvil, acts 1-2)", "note": "tank that hits hard; slams + heavy stun; clear with Rolling Slam", "adjust": {"tank": 0.9, "speed": 0.3, "complexity": 0.6, "clear": 0.7, "magic": 0.3}},
+  {"ascendancy": "Warrior3", "skill": "Boneshatter", "label": "F", "source": "played (Cinder Anvil)", "note": "heavy stun finisher of the Cinder Anvil build", "adjust": {"tank": 0.9, "speed": 0.3, "complexity": 0.6}},
+  {"ascendancy": "Duelist2", "skill": "Charged Slash", "label": "I", "source": "designed (Instinto Mnemonico), not played to the end", "note": "sword melee with block"},
+  {"ascendancy": "Shadow1", "skill": "Ethereal Knives", "label": "I", "source": "designed (Sorrowstead)", "note": "assassin with projectile knives"}
+ ]
+}

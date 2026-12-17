@@ -1,0 +1,26 @@
+{
+ "_doc": "Test requests for discovery (step 9). 'initial' is how an AI should read the request (stated vs inferred); 'persona' answers the bank's questions the way that player would. 'expected' is what an experienced player would put in the top 3 (I: to be judged by a human). Used by 'discover-eval' and tests.",
+ "cases": [
+  {"id": "magic-fast", "request": "Gosto de magia e de me sentir rápido.",
+   "initial": {"magic": [1.5, "inferred"], "speed": [2, "stated"]},
+   "persona": {"magic": "b", "range": "c", "tank": "b", "minion": "c", "complexity": "b", "clear": "c", "element": "c", "defence": "b", "speed": "a"},
+   "expected": "a Monk (Invoker) with elemental quarterstaff strikes, or a fast caster (Stormweaver/Chronomancer) — Monk preferred if 'magic' means elemental effects"},
+  {"id": "tank-hits-hard", "request": "Quero um tanque que bate forte.",
+   "initial": {"tank": [2, "stated"], "clear": [-0.5, "inferred"]},
+   "persona": {"range": "b", "speed": "c", "magic": "c", "minion": "c", "complexity": "b", "clear": "b", "element": "e", "defence": "a", "tank": "a"},
+   "expected": "Warrior (Smith of Kitava / Titan / Warbringer) with mace slams, or a Duelist/Knight with block"},
+  {"id": "lazy-summoner", "request": "Quero um invocador preguiçoso, que os bichos façam tudo.",
+   "initial": {"minion": [2, "stated"], "complexity": [-2, "stated"]},
+   "persona": {"range": "a", "speed": "d", "magic": "a", "tank": "c", "clear": "c", "element": "d", "defence": "c", "minion": "a", "complexity": "a"},
+   "expected": "Witch (Infernalist or Lich) or Druid (Shaman) with minions"},
+  {"id": "screen-clearing-archer", "request": "Um arqueiro que limpa a tela rápido.",
+   "initial": {"range": [2, "stated"], "clear": [2, "stated"], "speed": [1, "inferred"]},
+   "weapons_like": ["bow"],
+   "persona": {"speed": "a", "tank": "b", "magic": "b", "minion": "c", "complexity": "a", "element": "c", "defence": "b", "range": "a", "clear": "a"},
+   "expected": "Ranger (Deadeye/Pathfinder) with bow area skills"},
+  {"id": "dark-poison-no-traps", "request": "Curto coisa sombria, veneno e caos. Nada de traps.",
+   "initial": {"magic": [0.5, "inferred"]}, "elements": {"chaos": 2}, "ban": ["trap", "mine"],
+   "persona": {"range": "c", "speed": "b", "tank": "c", "minion": "b", "complexity": "b", "clear": "c", "magic": "b", "defence": "b", "element": "d"},
+   "expected": "Shadow/Huntress/Witch with chaos or poison skills (e.g. Lich chaos spells, poison projectiles)"}
+ ]
+}

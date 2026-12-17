@@ -470,7 +470,13 @@ def cmd_optimize(args) -> int:
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    base = ws.ir() if ws.current() else new_ir(spec.get("name", args.slug), snap.commit, spec.get("lang", "en"))
+    draft = ws.path / "draft_ir.json"
+    if ws.current():
+        base = ws.ir()
+    elif draft.exists():
+        base = json.loads(draft.read_text(encoding="utf-8"))   # from discovery: main skill already chosen
+    else:
+        base = new_ir(spec.get("name", args.slug), snap.commit, spec.get("lang", "en"))
     ir = copy.deepcopy(base)
     ir["meta"]["lang"] = spec.get("lang", ir["meta"].get("lang", "en"))
     if not ir["tree"].get("start"):
@@ -715,12 +721,25 @@ def _next_after_render(slug, ws, v, vdir) -> dict:
 def cmd_next(args) -> int:
     from .workspace.workspace import Workspace
     ws = Workspace(args.slug)
-    if not ws.exists():
+    disc = ROOT / "builds" / "_discovery" / args.slug / "preferences.json"
+    if not ws.exists() and disc.exists():
+        p = json.loads(disc.read_text(encoding="utf-8"))
+        if p.get("last_recommendation"):
+            step = {"stage": "S1a", "action": "the user picks one of the recommended concepts",
+                    "command": f"python -m buildgen discover {args.slug} choose <rank> --name \"…\" --lang <lang>"}
+        elif p.get("confirmed"):
+            step = {"stage": "S1a", "action": "recommend", "command": f"python -m buildgen discover {args.slug} recommend"}
+        else:
+            step = {"stage": "S1a", "action": "ask the questions that move the ranking, then show the profile summary "
+                                              "and get the user's confirmation",
+                    "command": f"python -m buildgen discover {args.slug} elicit ; discover {args.slug} answer … ; "
+                               f"discover {args.slug} show ; discover {args.slug} confirm --text \"<their reply>\""}
+    elif not ws.exists():
         step = {"stage": "start", "action": "create the workspace",
-                "command": f"python -m buildgen import <file.build> --slug {args.slug}",
-                "note": "Only importing an existing .build is implemented in this version. "
-                        "Discovery (S1a), brief (S1) and the optimizer (S4) are not implemented yet; "
-                        "say so to the user instead of improvising a tree."}
+                "command": f"if the user already knows the class/skill: python -m buildgen new {args.slug} --name … "
+                           f"--ascendancy … --spec spec.json ; if not: python -m buildgen discover {args.slug} init "
+                           f"--request \"<their words>\" ; to work on an existing file: python -m buildgen import "
+                           f"<file.build> --slug {args.slug}"}
     else:
         v = ws.current()
         vdir = ws.version_dir(v) if v else None
@@ -754,7 +773,15 @@ def cmd_next(args) -> int:
                     "command": f"python -m buildgen respec-plan {args.slug} (show gain x gold to the user), then "
                                f"python -m buildgen optimize {args.slug}"}
         elif not v:
-            step = {"stage": "S1", "action": "no version yet", "command": "import a .build or wait for S1/S4"}
+            sp = ws.spec
+            if sp.get("class") and sp.get("profile"):
+                step = {"stage": "S4", "action": "confirm the profile (kinds, types, weapons, requirements) with the user, "
+                                                 "show the damage/defence trade-off, then build the tree",
+                        "command": f"python -m buildgen optimize {args.slug} --pareto ; then python -m buildgen "
+                                   f"optimize {args.slug} --alpha <chosen>"}
+            else:
+                step = {"stage": "S1", "action": "write spec.json (class, ascendancy, profile, objective; docs/spec.md)",
+                        "command": f"edit builds/{args.slug}/spec.json, then python -m buildgen next {args.slug}"}
         elif not (vdir / "report.json").exists():
             step = {"stage": "S7/S8", "action": "render and validate", "command": f"python -m buildgen render {args.slug}"}
         else:
@@ -764,6 +791,12 @@ def cmd_next(args) -> int:
                 step = {"stage": "S7", "action": "fix validation errors", "files": bad,
                         "command": f"read builds/{args.slug}/versions/v{v}/report.json, edit ir.json, "
                                    f"then python -m buildgen render {args.slug}"}
+            elif len(ws.ir().get("skills", [])) <= 1 and not any(sk.get("supports") for sk in ws.ir().get("skills", [])):
+                step = {"stage": "S2", "action": "choose the skill set with the user (clear, single target, movement, "
+                                                 "buffs), then supports",
+                        "command": f"python -m buildgen bump {args.slug} --note 'skills' ; python -m buildgen gems "
+                                   f"supports \"<skill>\" ; edit ir.json skills[] ; python -m buildgen gems check "
+                                   f"{args.slug} ; python -m buildgen render {args.slug}"}
             else:
                 step = _next_after_render(args.slug, ws, v, vdir)
     _out(args, step, "\n".join(f"{k}: {v}" for k, v in step.items()))
@@ -804,7 +837,10 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
-    from .cli_iterate import register as register_iteration, register_pob, register_respec
+    from .cli_iterate import register as register_iteration, register_discover, register_pob, register_respec
+    register_discover(add)
+    from .cli_iterate import register_discover_eval
+    register_discover_eval(add)
     register_iteration(add)
     register_respec(add)
     register_pob(add)

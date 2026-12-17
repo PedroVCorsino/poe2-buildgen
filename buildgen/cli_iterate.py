@@ -427,3 +427,218 @@ def register_pob(add) -> None:
     p.add_argument("--level", type=int, default=90)
     p.add_argument("--item", action="append", help='reference item base per slot, e.g. "Weapon 1=Giant Maul"')
     p.add_argument("--alternatives", action="store_true", help="also evaluate optimizer trees at 3 damage weights")
+
+
+# ---- discovery (step 9) ------------------------------------------------------------------------
+def _disc_path(slug):
+    from .workspace.workspace import BUILDS_DIR
+    return BUILDS_DIR / "_discovery" / slug / "preferences.json"
+
+
+def _disc_load(slug):
+    p = _disc_path(slug)
+    if not p.exists():
+        raise SystemExit(f"error: no discovery '{slug}': python -m buildgen discover {slug} init --request \"…\"")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def _disc_save(slug, prefs):
+    p = _disc_path(slug)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(prefs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def _fmt_question(q) -> str:
+    return f"[{q['id']}] {q['text']}" + "".join(f"\n    {c['key']}) {c['text']}" for c in q["choices"])
+
+
+def cmd_discover(args) -> int:
+    from .discover import engine as E
+    from .discover.catalog import catalog
+    slug = args.slug
+    if args.action == "catalog":
+        rows = [c for c in catalog() if not args.term or args.term.lower() in (c["ascendancy_name"] + " " + c["skill_name"]
+                                                                               + " " + c["class"]).lower()]
+        text = [f"{c['class']} / {c['ascendancy_name']} + {c['skill_name']} {c['weapons']} "
+                + " ".join(f"{k}={v}" for k, v in c["features"].items()) for c in rows[:60]]
+        _out(args, {"concepts": rows[:200], "count": len(rows)}, "\n".join(text) + f"\n({len(rows)} concepts)")
+        return 0
+    if args.action == "init":
+        p = E.blank_preferences(args.request or "")
+        _disc_save(slug, p)
+        _out(args, p, f"wrote {_disc_path(slug)}: fill weights (-2..2, status stated/inferred), elements, defence, "
+                      f"weapons, constraints from the user's words (or use: discover {slug} set …), then elicit")
+        return 0
+    p = _disc_load(slug)
+    if args.action == "set":
+        for item in args.values or []:
+            key, _, val = item.partition("=")
+            val, _, status = val.partition(":")
+            if key.startswith(("elements.", "defence.")):
+                grp, k = key.split(".", 1)
+                p[grp][k] = float(val)
+            elif key == "ban":
+                p["constraints"]["ban_mechanics"] = sorted(set(p["constraints"]["ban_mechanics"]) | set(val.split(",")))
+            elif key in ("like", "dislike"):
+                p["weapons"][key] = sorted(set(p["weapons"][key]) | set(val.split(",")))
+            elif key == "only_classes":
+                p["constraints"]["only_classes"] = val.split(",")
+            elif key == "reference":
+                p["references"].append(val)
+            else:
+                p["weights"][key] = {"w": float(val), "status": status or "inferred"}
+        problems = E.validate(p)
+        if problems:
+            print("error: " + "; ".join(problems), file=sys.stderr)
+            return 1
+        p["confirmed"] = False
+        _disc_save(slug, p)
+        _out(args, E.profile_summary(p), json.dumps(E.profile_summary(p), ensure_ascii=False))
+        return 0
+    if args.action == "show":
+        _out(args, {"preferences": p, "summary": E.profile_summary(p)},
+             json.dumps(E.profile_summary(p), ensure_ascii=False, indent=1) + f"\nconfirmed: {p['confirmed']}")
+        return 0
+    if args.action == "elicit":
+        res = E.elicit(p, args.n)
+        if res["done"]:
+            text = f"no more questions: {res['reason']}. Show the summary and confirm: discover {slug} confirm --text …"
+        else:
+            text = (f"round {p.get('rounds', 0) + 1}: ask these (multiple choice; translate to the user's language):\n"
+                    + "\n".join(_fmt_question(q) for q in res["questions"])
+                    + f"\nthen: discover {slug} answer {' '.join(q['id'] + '=<key>' for q in res['questions'])}")
+        _out(args, res, text)
+        return 0
+    if args.action == "answer":
+        try:
+            changes = E.answer(p, dict(a.split("=", 1) for a in args.values or []))
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        _disc_save(slug, p)
+        _out(args, {"changes": changes}, "\n".join(changes) + f"\nnext: discover {slug} elicit")
+        return 0
+    if args.action == "confirm":
+        if not args.text:
+            print("error: --text with the user's own reply to the summary is required", file=sys.stderr)
+            return 2
+        p["confirmed"] = True
+        p["confirmation"] = {"text": args.text, "summary": E.profile_summary(p)}
+        _disc_save(slug, p)
+        _out(args, p["confirmation"], f"confirmed. next: discover {slug} recommend")
+        return 0
+    if args.action == "recommend":
+        try:
+            res = E.recommend(p, args.n or 5)
+        except PermissionError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        p["last_recommendation"] = [r["concept"] for r in res["top"]]
+        _disc_save(slug, p)
+        lines = []
+        for r in res["top"]:
+            lines.append(f"{r['rank']}. {r['class']} / {r['ascendancy_name']} + {r['skill']} ({', '.join(r['weapons'])}) "
+                         f"score {r['score']} — why: {', '.join(r['why']) or '-'}; gives up: "
+                         f"{', '.join(r['sacrifices']) or 'nothing asked'}; main skill from lvl {r['unlock_level']}; "
+                         f"also: {', '.join(r['other_skills'])}; "
+                         f"confidence {r['confidence']}" + (f"; note: {' / '.join(r['notes'])}" if r["notes"] else ""))
+        if res.get("open"):
+            lines.append("still open: " + ", ".join(res["open"]))
+        if res.get("discriminating_question"):
+            lines.append("the top 3 are close; the one question that separates them:\n" +
+                         _fmt_question(res["discriminating_question"]))
+        lines.append(f"after the user picks: discover {slug} choose <rank> --name \"<build name>\" [--lang pt-BR]")
+        _out(args, res, "\n".join(lines))
+        return 0
+    if args.action == "choose":
+        from .gems.profile import suggest_profile
+        from .model.ir import new_ir
+        from .workspace.workspace import Workspace, WorkspaceError
+        recs = p.get("last_recommendation") or []
+        if not args.values or not args.values[0].isdigit() or not 1 <= int(args.values[0]) <= len(recs):
+            print("error: choose <rank> from the last recommendation", file=sys.stderr)
+            return 2
+        cid = recs[int(args.values[0]) - 1]
+        spec = E.choose(p, cid)
+        snap = load_snapshot()
+        prof = suggest_profile([spec["discovery"]["main_skill"]], snap)
+        prof.pop("_note", None)
+        reqs = prof.pop("requirements_from_gems", {})
+        prof["requirements"] = reqs
+        prof["defense"] = [max(("armour", "evasion", "energy_shield"),
+                               key=lambda d: p["defence"].get({"energy_shield": "es"}.get(d, d), 0))] \
+            if any(p["defence"].values()) else []
+        spec["profile"] = prof
+        spec["name"] = args.name or spec["discovery"]["skill_name"]
+        spec["lang"] = args.lang
+        try:
+            ws = Workspace.create(slug, spec)
+        except WorkspaceError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        ir = new_ir(spec["name"], snap.commit, args.lang)
+        ir["ascendancy"] = spec["ascendancy"]
+        ir["tree"]["start"] = {"sid": snap.class_info(spec["class"])["start"]}
+        from .gems.rules import unlock_level
+        lo = unlock_level(snap.gems[spec["discovery"]["main_skill"]], snap)
+        ir["skills"] = [{"id": spec["discovery"]["main_skill"], "levels": [max(1, lo), 100], "note": "", "supports": []}]
+        p["chosen"] = cid
+        _disc_save(slug, p)
+        ws.changelog(f"discovery: chose {cid} (other options kept in builds/_discovery/{slug})")
+        _out(args, {"spec": spec}, f"workspace builds/{slug} created from {cid}; profile suggested from the main skill "
+                                   f"(I): confirm it with the user, then: python -m buildgen next {slug}")
+        (ws.path / "draft_ir.json").write_text(json.dumps(ir, ensure_ascii=False, indent=1), encoding="utf-8")
+        return 0
+    print("error: unknown action", file=sys.stderr)
+    return 2
+
+
+def register_discover(add) -> None:
+    p = add("discover", cmd_discover, "S1a: preferences → questions → confirmation → recommendation → workspace")
+    p.add_argument("slug", help="session/build slug (use any name for 'catalog')")
+    p.add_argument("action", choices=["init", "set", "show", "elicit", "answer", "confirm", "recommend", "choose",
+                                      "catalog"])
+    p.add_argument("values", nargs="*", help="set: key=value[:status]; answer: qid=key; choose: rank")
+    p.add_argument("--request", help="init: the user's words")
+    p.add_argument("--text", help="confirm: the user's reply to the summary")
+    p.add_argument("--term", help="catalog: filter")
+    p.add_argument("-n", type=int, default=3, help="elicit: questions per round; recommend: how many")
+    p.add_argument("--name", help="choose: build name")
+    p.add_argument("--lang", default="en", help="choose: guide language")
+
+
+def cmd_discover_eval(args) -> int:
+    from .data import ROOT
+    from .discover.engine import simulate
+    cases = json.loads((ROOT / "knowledge" / "discovery_cases.json").read_text(encoding="utf-8"))["cases"]
+    results = [simulate(c) for c in cases]
+    md = ["# Discovery evaluation (step 9)", "",
+          "Scripted runs of `knowledge/discovery_cases.json`: the AI's first reading of the request, then rounds of "
+          "questions answered by a persona, then the recommendation. **To be judged by a human** (criterion: at most "
+          "~8 questions, the confirmed profile matches what the person meant, the top 3 contains what an experienced "
+          "player would pick).", ""]
+    for r in results:
+        md += [f"## {r['id']}: “{r['request']}”", "",
+               f"- Questions asked ({r['n_questions']}): {', '.join(r['questions']) or 'none'}",
+               f"- Profile: said {', '.join(r['summary']['stated']) or '-'}; deduced {', '.join(r['summary']['inferred']) or '-'}; "
+               f"open {', '.join(r['summary']['open']) or '-'}"
+               + (f"; hard: {', '.join(r['summary']['hard_constraints'])}" if r['summary']['hard_constraints'] else ""),
+               f"- Expected by a player (I): {r['expected']}", "", "| # | Concept | Weapons | Why | Gives up | Also |",
+               "|---|---|---|---|---|---|"]
+        for t in r["top"]:
+            md.append(f"| {t['rank']} | {t['class']} / {t['ascendancy_name']} + {t['skill']} | {', '.join(t['weapons'])} | "
+                      f"{', '.join(t['why'])} | {', '.join(t['sacrifices']) or '-'} | {', '.join(t['other_skills'])} |")
+        if r["discriminating_question"]:
+            md.append(f"\nTop 3 close: would ask `{r['discriminating_question']}` next.")
+        md.append("")
+    total = sum(r["n_questions"] for r in results)
+    md.append(f"Total questions over {len(results)} requests: {total} (max per request: "
+              f"{max(r['n_questions'] for r in results)}).")
+    out = ROOT / "docs" / "discovery-eval.md"
+    out.write_text("\n".join(md) + "\n", encoding="utf-8")
+    _out(args, {"results": results}, "\n".join(md))
+    return 0
+
+
+def register_discover_eval(add) -> None:
+    add("discover-eval", cmd_discover_eval, "run the scripted discovery cases and write docs/discovery-eval.md")
