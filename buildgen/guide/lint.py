@@ -9,9 +9,13 @@ Rules (each finding: severity, slot, code, message, excerpt):
   Limitation: bare integers are weakly checked, because the appendix lists every order and level number. A "unit" is a line: a paragraph line, a list
   item or a table row. Plain integers below 10 are ignored (counts like "2 slams", "3º trial").
 * no_label (warning): a slot with numbers but no F/I/T label at all.
+* removed_node / removed_gem (error): prose names a passive or gem the previous version had and this one
+  removed (after an iteration the text must follow the build). stale_note is an error in the same case.
 * unknown_gem / unknown_node (warning): prose names a gem or notable/keystone that is not in the build
   (allowed in the 'optional' slot, and when the unit is labelled T: a test or plan B).
 * unknown_slot (warning): a prose file that matches no slot (typo in the file name).
+* stale_note (warning): a skill note in ir.json (it goes into the .build comments) names a passive the tree
+  no longer has — typical after an iteration.
 
 The lint never rewrites prose; the agent fixes and re-renders.
 """
@@ -79,16 +83,39 @@ def generated_corpus(gi: GuideInput) -> str:
     return "\n".join(parts)
 
 
+_NAME_CACHE: dict = {}
+
+
 def _name_index(snap: Snapshot) -> tuple[dict, dict]:
+    """Gem names and notable/keystone names worth checking. Names that are also ordinary game words (they
+    show up inside the texts of 3+ other passives, like 'Endurance') are left out: prose uses them as words."""
+    key = id(snap)
+    if key in _NAME_CACHE:
+        return _NAME_CACHE[key]
     gems = {}
     for g in snap.gems.values():
         name = g.get("name") or ""
         if len(name) >= 5 and not g.get("isLineage"):
             gems.setdefault(name, set()).add(g["gameId"])
+    texts = [(sid, " ".join(n.get("stats", []))) for sid, n in snap.nodes.items()]
     nodes = {}
     for sid, n in snap.nodes.items():
-        if n["kind"] in ("notable", "keystone") and len(n.get("name") or "") >= 6 and not n.get("ascendancy"):
-            nodes.setdefault(n["name"], set()).add(sid)
+        name = n.get("name") or ""
+        if n["kind"] in ("notable", "keystone") and len(name) >= 4 and not n.get("ascendancy"):
+            nodes.setdefault(name, set()).add(sid)
+    word = {name: re.compile(r"\b" + re.escape(name) + r"\b") for name in nodes}
+    common = set()
+    for name, rx in word.items():
+        hits = 0
+        for sid, t in texts:
+            if sid not in nodes[name] and rx.search(t):
+                hits += 1
+                if hits >= 3:
+                    common.add(name)
+                    break
+    for name in common | {g for g in gems if g in nodes}:
+        nodes.pop(name, None)
+    _NAME_CACHE[key] = (gems, nodes)
     return gems, nodes
 
 
@@ -104,6 +131,13 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
 
     corpus = generated_corpus(gi)
     backed = numbers_in(corpus)
+    # Names that legitimately appear without being gems/passives of the build: mechanic words inside the
+    # allocated passives' texts ("Endurance"), item-granted skills named in gear notes ("Raise Shield"),
+    # skills granted by ascendancy nodes ("Grants Skill: Manifest Weapon"). Free-text notes do not count.
+    tree = gi.ir["tree"]
+    data_terms = "\n".join(st for n in tree["nodes"] + tree.get("weapon_set_nodes", []) + tree.get("ascendancy", [])
+                           for st in (gi.snap.nodes.get(n["sid"]) or {}).get("stats", []))
+    gear_terms = "\n".join(g.get("note") or "" for g in gi.ir.get("gear", []))
     gem_names, node_names = _name_index(gi.snap)
     build_gems = {s["id"] for s in gi.ir.get("skills", [])} | {
         sp["id"] for s in gi.ir.get("skills", []) for sp in s.get("supports", [])}
@@ -133,22 +167,41 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
                 out.append(LintFinding("error", slot, "unbacked_number",
                                        f"'{m.group(0).strip()}' is not in the generated data and the line has no "
                                        f"F/I/T label", unit.strip()[:160]))
-            if slot == "optional" or re.search(r"\*\*T\*\*|\(T\)|\[T\]", unit):
+            # optional ideas, test lines (T) and revision lines ("v2: Flare saiu…") may name what is not in the build
+            if slot == "optional" or re.search(r"\*\*T\*\*|\(T\)|\[T\]", unit) or re.search(r"\bv\d+\b", unit):
                 continue
             for m in gem_re.finditer(unit):
+                if gem_names[m.group(1)] & gi.removed and not (gem_names[m.group(1)] & build_gems):
+                    out.append(LintFinding("error", slot, "removed_gem",
+                                           f"mentions gem '{m.group(1)}', removed in this version: update the text",
+                                           unit.strip()[:160]))
+                    continue
                 # names the build's own texts already use (item-granted skills like Raise Shield) are fine
-                if not (gem_names[m.group(1)] & build_gems) and m.group(1) not in corpus:
+                if not (gem_names[m.group(1)] & build_gems) and m.group(1) not in data_terms + gear_terms:
                     out.append(LintFinding("warning", slot, "unknown_gem",
                                            f"mentions gem '{m.group(1)}', which is not in the build",
                                            unit.strip()[:160]))
             for m in node_re.finditer(unit):
+                if node_names[m.group(1)] & gi.removed and not (node_names[m.group(1)] & build_nodes):
+                    out.append(LintFinding("error", slot, "removed_node",
+                                           f"mentions passive '{m.group(1)}', removed in this version: update the text",
+                                           unit.strip()[:160]))
+                    continue
                 # a notable named like a mechanic ("Endurance") is fine when the build's texts use the word
-                if not (node_names[m.group(1)] & build_nodes) and m.group(1) not in corpus:
+                if not (node_names[m.group(1)] & build_nodes) and m.group(1) not in data_terms:
                     out.append(LintFinding("warning", slot, "unknown_node",
                                            f"mentions passive '{m.group(1)}', which is not allocated",
                                            unit.strip()[:160]))
         if has_numbers and not has_label:
             out.append(LintFinding("warning", slot, "no_label", "slot has numbers but no F/I/T label"))
+    # Notes inside the IR (they go into the .build comments) that name passives the tree no longer has.
+    for s in gi.ir.get("skills", []):
+        for m in node_re.finditer(s.get("note") or ""):
+            if not (node_names[m.group(1)] & build_nodes) and m.group(1) not in data_terms:
+                out.append(LintFinding("error" if node_names[m.group(1)] & gi.removed else "warning",
+                                       "ir:skills", "stale_note",
+                                       f"the note of {gi.snap.gems.get(s['id'], {}).get('name', s['id'])} mentions "
+                                       f"passive '{m.group(1)}', which is not allocated", (s.get("note") or "")[:160]))
     return out
 
 

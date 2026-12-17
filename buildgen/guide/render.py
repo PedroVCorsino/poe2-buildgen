@@ -98,6 +98,8 @@ class GuideInput:
     files: dict = field(default_factory=dict)           # variant -> file name
     validation: dict = field(default_factory=dict)      # file name -> report dict
     locale_dir: Path | None = None
+    revisions: list = field(default_factory=list)       # applied feedback entries (feedback.json)
+    removed: set = field(default_factory=set)           # passives/gems the previous version had and this one lacks
 
 
 def load_prose(prose_dir: Path) -> dict:
@@ -335,6 +337,24 @@ class GuideRenderer:
         body = self.prose("optional")
         return [f"## {self.t('h.optional')}", "", *body, "---", ""] if body else []
 
+    def revisions(self) -> list[str]:
+        revs = [e for e in self.gi.revisions if e.get("status") == "applied"]
+        if not revs:
+            return []
+        rows = []
+        for e in revs:
+            ver = e.get("realized_in") or e.get("applied_in") or e.get("version") or "?"
+            notes = [f["text"] for f in e.get("effects", []) if f.get("type") == "note"]
+            ir_lines = [c for c in e.get("changes") or [] if c[:1] in "+-~"]
+            what = " · ".join(x.rstrip(". ") for x in notes + ir_lines + ([e["tree_changes"]] if e.get("tree_changes")
+                                                                             else [])) or \
+                " · ".join(e.get("changes") or []) or "—"
+            rows.append([f"v{ver}", e.get("level") or "—", _cell(e["text"]), _cell(what)])
+        lines = [f"## {self.t('h.revisions')}", ""]
+        lines += self.gen("revisions", _table([self.t("col.version"), "lvl", self.t("col.feedback"),
+                                               self.t("col.changes")], rows))
+        return lines + ["---", ""]
+
     def files(self) -> list[str]:
         meta = self.ir["meta"]
         names = self.gi.files or {v: file_name(self.ir, v, self.gi.lang) for v in ("full", "by_level")}
@@ -372,7 +392,7 @@ class GuideRenderer:
 
     def render(self) -> str:
         parts = [self.header(), self.how_it_works(), self.ascendancy(), self.skills(), self.tree(),
-                 self.attributes(), self.defense(), self.resources(), self.gear(), self.risks(), self.optional(), self.files(),
+                 self.attributes(), self.defense(), self.resources(), self.gear(), self.risks(), self.optional(), self.revisions(), self.files(),
                  self.appendix()]
         lines = [line for part in parts for line in part]
         # number the top-level sections in order (the appendix stays unnumbered)

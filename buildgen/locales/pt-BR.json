@@ -69,5 +69,9 @@
  "guide.todo.how_it_works": "falta explicar como a build funciona (mecânicas centrais, com F/I/T).",
  "guide.todo.rotation": "falta a rotação (mapa e boss, com os botões da tabela).",
  "guide.todo.risks": "falta a tabela de riscos e o que testar (com F/I/T).",
- "guide.h.resources": "Mana e Spirit"
+ "guide.h.resources": "Mana e Spirit",
+ "guide.h.revisions": "Revisões",
+ "guide.col.version": "Versão",
+ "guide.col.feedback": "Feedback",
+ "guide.col.changes": "O que mudou"
 }

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -217,7 +218,7 @@ def cmd_bump(args) -> int:
 def cmd_diff(args) -> int:
     from .workspace.workspace import Workspace, diff_versions
     ws = Workspace(args.slug)
-    print(diff_versions(ws.ir(args.a), ws.ir(args.b)))
+    print(diff_versions(ws.ir(args.a), ws.ir(args.b), ws.diff_context()))
     return 0
 
 
@@ -381,7 +382,35 @@ def cmd_optimize(args) -> int:
         text.append("Ask the user which trade-off they want, then: optimize <slug> --alpha <value>")
         _out(args, {"frontier": rows}, "\n".join(text))
         return 0
-    plan = plan_tree(snap, spec, budget=args.budget, alpha=args.alpha, time_limit=args.time)
+    from .iterate.locks import optimizer_terms
+    from .optimize.sequence import STABILITY, affected_nodes
+    keep, ban = optimizer_terms(ws.locks)
+    prior, affected, prefix, pattrs, mu = None, set(), [], {}, 0.0
+    cur = ws.current()
+    if cur and not args.fresh:
+        cur_ir = ws.ir()
+        prior = {"order": [n["sid"] for n in cur_ir["tree"]["nodes"]],
+                 "attrs": {n["sid"]: n["attr"] for n in cur_ir["tree"]["nodes"] if n.get("attr")}}
+        if prior["order"]:
+            affected = affected_nodes(snap, ws.version_spec(cur), spec, prior["order"]) | (set(ban) & set(prior["order"]))
+            level = args.stability or (spec.get("iteration") or {}).get("stability", "high")
+            mu = STABILITY[level]
+        else:
+            prior = None
+    if not args.ignore_character:
+        prefix, pattrs, problems = ws.character_prefix()
+        if problems:
+            print("error: the character's allocated passives are not a valid prefix:\n  " + "\n  ".join(problems)
+                  + "\nFix character.json (missing/extra) with: python -m buildgen character " + args.slug,
+                  file=sys.stderr)
+            return 2
+    try:
+        plan = plan_tree(snap, spec, budget=args.budget, alpha=args.alpha, time_limit=args.time,
+                         locked_prefix=prefix or None, prior=prior, mu=mu if prior else None,
+                         locked_attrs=pattrs, extra_required=keep, extra_banned=ban, affected=affected)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     base = ws.ir() if ws.current() else new_ir(spec.get("name", args.slug), snap.commit, spec.get("lang", "en"))
     ir = copy.deepcopy(base)
     ir["meta"]["lang"] = spec.get("lang", ir["meta"].get("lang", "en"))
@@ -389,12 +418,26 @@ def cmd_optimize(args) -> int:
         ir["tree"]["start"] = {"sid": snap.class_info(spec["class"])["start"]}
     ir["ascendancy"] = ir.get("ascendancy") or spec.get("ascendancy")
     apply_plan_to_ir(ir, plan, snap, ir["meta"]["lang"])
-    v = ws.add_version(ir, f"optimized passive tree (alpha={plan.alpha}, {len(plan.order)} points)")
+    how = (f"stability mu={plan.mu}, {len(affected)} node(s) touched by the change" if prior else "from scratch") + \
+        (f", {plan.locked} allocated node(s) kept" if plan.locked else "")
+    v = ws.add_version(ir, f"optimized passive tree (alpha={plan.alpha}, {len(plan.order)} points; {how})")
+    src = ws.version_dir(cur) / "prose" if cur else None
+    if src is not None and src.is_dir():
+        shutil.copytree(src, ws.version_dir(v) / "prose")
+    tree_changes = None
+    if prior:
+        gone = [snap.nodes[x]["name"] for x in prior["order"] if x not in set(plan.order)]
+        came = [snap.nodes[x]["name"] for x in plan.order if x not in set(prior["order"])]
+        tree_changes = ("passives: " + ", ".join([f"−{x}" for x in gone] + [f"+{x}" for x in came])) if gone or came \
+            else "passives: no change"
+    realized = ws.clear_pending("S4", v, tree_changes)
     variants = ("full",) if (spec.get("horizon") or {}).get("mode") == "endgame" else ("full", "by_level")
     res = ws.render(v, variants)
     _out(args, {"version": v, "alpha": plan.alpha, "damage_proxy": plan.damage, "survival_proxy": plan.survival,
                 "candidates": plan.candidates, "attributes": plan.attribute_rows, "render": res},
-         f"v{v}: " + _plan_summary(plan, snap) + f"\nfiles: {', '.join(res['files'])} · valid: {res['ok']}")
+         f"v{v}: " + _plan_summary(plan, snap) + f"\n{how}" + (f"; realizes feedback {', '.join(realized)}" if realized else "")
+         + f"\nfiles: {', '.join(res['files'])} · valid: {res['ok']}"
+         + (f"\nchanges: builds/{args.slug}/versions/v{v}/diff.md" if v > 1 else ""))
     return 0
 
 
@@ -536,6 +579,11 @@ def cmd_gems(args) -> int:
             findings.append({"severity": "info", "code": "not_checked", "where": "$.skills",
                              "message": "weapon types not checked (no spec profile.weapon_items)", "fix": ""})
         errors = [f for f in findings if f["severity"] == "error"]
+        if not errors and not (path.suffix == ".build" and path.exists()):
+            if "S2" in ws.state.get("pending", []):
+                ws.clear_pending("S2", ws.current())
+                findings.append({"severity": "info", "code": "iteration", "where": "state.json",
+                                 "message": "skills/supports check passed: stage S2 done; next: render", "fix": ""})
         text = [f"{'OK' if not errors else 'FAILED'}: {len(errors)} error(s), "
                 f"{sum(f['severity'] == 'warning' for f in findings)} warning(s)"]
         text += [f"  [{f['severity']}] {f['code']} at {f['where']}: {f['message']}" for f in findings]
@@ -580,9 +628,12 @@ def _next_after_render(slug, ws, v, vdir) -> dict:
     lint = json.loads(lint_path.read_text(encoding="utf-8"))
     errors = [f for f in lint if f["severity"] == "error"]
     if errors:
-        return {"stage": "S9", "action": f"fix {len(errors)} lint error(s) in the prose",
-                "command": f"read builds/{slug}/versions/v{v}/lint.json, edit {prose_dir}/*.md, "
-                           f"then python -m buildgen guide {slug}"}
+        notes = any(f["slot"].startswith("ir:") for f in errors)
+        return {"stage": "S9", "action": f"fix {len(errors)} lint error(s) in the prose"
+                                         + (" and in skill notes of ir.json" if notes else ""),
+                "command": f"read builds/{slug}/versions/v{v}/lint.json, edit {prose_dir}/*.md"
+                           + (f" and the notes in builds/{slug}/versions/v{v}/ir.json, then python -m buildgen render "
+                              f"{slug}" if notes else "") + f" ; then python -m buildgen guide {slug}"}
     review_path = vdir / "review.json"
     if not review_path.exists():
         return {"stage": "S10", "action": "independent review",
@@ -614,7 +665,31 @@ def cmd_next(args) -> int:
     else:
         v = ws.current()
         vdir = ws.version_dir(v) if v else None
-        if not v:
+        st = ws.state
+        pending_fb = [e for e in ws.feedback if e.get("status", "pending") == "pending"]
+        bis = (vdir / "bisect" / "state.json") if vdir else None
+        bis_state = json.loads(bis.read_text(encoding="utf-8")) if bis and bis.exists() else None
+        if pending_fb:
+            step = {"stage": "S11", "action": f"{len(pending_fb)} pending feedback entr{'y' if len(pending_fb) == 1 else 'ies'}: "
+                                              "show the effects to the user in plain words and confirm",
+                    "command": f"python -m buildgen feedback {args.slug} list --pending ; after the user agrees: "
+                               f"python -m buildgen feedback {args.slug} apply (or reject --id …)"}
+        elif bis_state and not bis_state.get("done"):
+            step = {"stage": "S7", "action": f"bisect round {bis_state['round']}: waiting for the user's import results",
+                    "command": f"files in builds/{args.slug}/versions/v{v}/bisect/ ; then python -m buildgen bisect "
+                               f"{args.slug} --report \"" + ",".join(f"{k}=ok|fail" for k in bis_state['meaning']) + "\""}
+        elif "S2" in st.get("pending", []):
+            step = {"stage": "S2", "action": "skills or supports changed: give new skills their supports and check",
+                    "command": f"python -m buildgen gems supports \"<skill>\" --level N ; edit builds/{args.slug}/"
+                               f"versions/v{v}/ir.json (skills[].supports) ; python -m buildgen gems check {args.slug}"}
+        elif "S4" in st.get("pending", []):
+            ch = ws.character
+            step = {"stage": "S4", "action": "re-optimize the passive tree after the change",
+                    "command": f"python -m buildgen optimize {args.slug}"
+                               + (f"  (keeps the {ch['level']}-level character's allocated passives; stability "
+                                  f"{(ws.spec.get('iteration') or {}).get('stability', 'high')})" if ch else ""),
+                    "note": "needs spec.json with class and profile (docs/spec.md); show the user diff.md afterwards"}
+        elif not v:
             step = {"stage": "S1", "action": "no version yet", "command": "import a .build or wait for S1/S4"}
         elif not (vdir / "report.json").exists():
             step = {"stage": "S7/S8", "action": "render and validate", "command": f"python -m buildgen render {args.slug}"}
@@ -665,6 +740,8 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
+    from .cli_iterate import register as register_iteration
+    register_iteration(add)
     p = add("ingest", cmd_ingest, "rebuild the data snapshot from a Path of Building PoE2 checkout")
     p.add_argument("--pob", required=True, help="path to a PathOfBuilding-PoE2 checkout")
     p.add_argument("--tree-version", default="1_0")
@@ -726,6 +803,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--budget", type=int, help="number of passive points (default: points at horizon.to_level)")
     p.add_argument("--time", type=float, default=20.0, help="seconds for local search (total)")
     p.add_argument("--pareto", action="store_true", help="only show the damage/survival trade-off; write nothing")
+    p.add_argument("--stability", choices=["none", "low", "medium", "high"],
+                   help="how much to keep the current tree (default: spec.iteration.stability or high)")
+    p.add_argument("--fresh", action="store_true", help="ignore the current version: optimize from scratch")
+    p.add_argument("--ignore-character", action="store_true",
+                   help="do not keep the character's allocated passives (only with a respec)")
     p = add("bench", cmd_bench, "compare the optimizer with hand-made routes (examples/benchmarks)")
     p.add_argument("--spec", help="one benchmark spec instead of all")
     p.add_argument("--time", type=float, default=10.0)

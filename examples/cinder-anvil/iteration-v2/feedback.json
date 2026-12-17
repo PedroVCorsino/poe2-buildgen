@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "dislike",
+  "text": "No boss eu não aperto o Infernal Cry a cada 8s (checkpoint do lvl ~45). Prefiro não depender disso.",
+  "effects": [
+   {
+    "type": "assumption",
+    "key": "state:consumed:endurance",
+    "value": 0.0
+   },
+   {
+    "type": "note",
+    "text": "Infernal Cry vira utilitário de mapa; a árvore deixa de investir em Endurance consumida."
+   }
+  ],
+  "id": "fb-001",
+  "date": "2026-12-17",
+  "version": 1,
+  "level": 44,
+  "status": "applied",
+  "applied_at": "2026-12-17",
+  "invalidates": "S4",
+  "changes": [
+   "uptime state:consumed:endurance = 0.0",
+   "note: Infernal Cry vira utilitário de mapa; a árvore deixa de investir em Endurance consumida."
+  ],
+  "realized_in": 2,
+  "tree_changes": "passives: −Fire Damage if Consumed Endurance Charge, −Fire Damage if Consumed Endurance Charge, −Flare, +Colossal Weapon, +Strength, +Beef"
+ }
+]

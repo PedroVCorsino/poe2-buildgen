@@ -69,5 +69,9 @@
  "guide.todo.how_it_works": "missing: how the build works (core mechanics, with F/I/T).",
  "guide.todo.rotation": "missing: rotation (mapping and bosses, using the buttons in the table).",
  "guide.todo.risks": "missing: risks and what to test (with F/I/T).",
- "guide.h.resources": "Mana and Spirit"
+ "guide.h.resources": "Mana and Spirit",
+ "guide.h.revisions": "Revisions",
+ "guide.col.version": "Version",
+ "guide.col.feedback": "Feedback",
+ "guide.col.changes": "What changed"
 }

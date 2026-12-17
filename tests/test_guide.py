@@ -73,6 +73,16 @@ class GuideTest(unittest.TestCase):
         self.assertIn(("tree", "unbacked_number"), self.codes(bad3))
 
 
+    def test_removed_passive_in_prose_is_an_error(self):
+        flare = next(sid for sid, n in self.snap.nodes.items() if n["name"] == "Flare" and n["kind"] == "notable")
+        ir = json.loads(json.dumps(self.ir))
+        ir["tree"]["nodes"] = [n for n in ir["tree"]["nodes"] if n["sid"] != flare]
+        gi = GuideInput(ir, self.snap, "pt-BR", self.prose, removed={flare})
+        codes = {(f.slot, f.code) for f in lint_prose(gi)}
+        self.assertIn(("summary", "removed_node"), codes)
+        self.assertIn(("ir:skills", "stale_note"), codes)
+
+
 class ReviewTest(unittest.TestCase):
     def test_schema(self):
         ok = {"verdict": "pass", "findings": []}

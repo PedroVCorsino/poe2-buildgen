@@ -1,0 +1,15 @@
+{
+ "verdict": "pass",
+ "reviewer": "packet, same session (not independent: no subagent was used)",
+ "findings": [
+  {
+   "severity": "minor",
+   "area": "clarity",
+   "where": "tree prose",
+   "problem": "The three passives that replaced Flare (Colossal Weapon: 12% area for attacks +10 Str; Beef: +25 Str; Strength: +8 Str) are not explained in the prose; a player may not see why Strength helps (Heavy Armour, gem and gear requirements).",
+   "evidence": "Build summary: '75 · 60 · Colossal Weapon', '94 · 71 · Strength', '95 · 72 · Beef'; tree prose names only Colossal Weapon",
+   "suggestion": "One line in the tree prose: Strength feeds Heavy Armour (armour from the Str requirement of boots/gloves/helmet) and attribute requirements; Colossal Weapon adds area to every slam.",
+   "status": "fixed"
+  }
+ ]
+}

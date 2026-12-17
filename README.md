@@ -27,10 +27,11 @@ Requirements: Python ≥ 3.10. No dependencies.
 
 ## Status
 
-Version 0.5.0 covers the foundation (embedded game data, import/emit/validate of `.build` files,
+Version 0.6.0 covers the foundation (embedded game data, import/emit/validate of `.build` files,
 versioned workspaces and diffs), the passive-text classifier (`docs/stats.md`), the passive tree optimizer
 (`docs/optimizer.md`), gem rules + support shortlist (`docs/gems.md`), the guide renderer with prose lint and the
-review packet (`docs/guide-style.md`). Recommendation, iteration tooling and respec plans are planned —
+review packet (`docs/guide-style.md`) and iteration: feedback, locks, character state, minimal-change
+re-optimization, bisect (`docs/iteration.md`). Recommendation and respec plans are planned —
 see the status table in `AGENTS.md` and the design in `docs/design.pt-BR.md`.
 
 ## Data and license

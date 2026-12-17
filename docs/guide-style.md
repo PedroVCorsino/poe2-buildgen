@@ -38,8 +38,10 @@ A missing required slot renders as a visible `TODO` and fails the lint.
   gear notes) or be on a labelled line. Percentages must match percentages. Integers below 10 are ignored.
   Bare integers are checked weakly (the appendix contains every order and level number), so be careful with
   them yourself.
-- Naming a gem or passive that is not in the build is a warning (fine in `optional`, and on lines labelled T,
-  e.g. a plan B).
+- Naming a gem or passive that is not in the build is a warning (fine in `optional`, on lines labelled T, e.g. a
+  plan B, and on revision lines that name the version, e.g. "**v2:** Flare saiu…"). Naming one that the previous
+  version had and this one removed is an **error**: after an iteration the text must follow the build. Skill notes
+  in `ir.json` that name a removed passive are errors too (they go into the `.build` comments).
 
 ## Tone
 

@@ -22,6 +22,39 @@ class SearchSpace:
     adj: dict[str, list[str]]
     feats: dict[str, dict]
     required: list[str] = field(default_factory=list)
+    # Additive per-node score terms. Stability (stay close to a prior tree P): bonus[v] = +mu for the nodes
+    # of P the change did not touch, so dropping one costs mu (the budget is fixed, so every added node
+    # means a dropped one). Respec eras use the same mechanism with a penalty for nodes refunded later.
+    bonus: dict = field(default_factory=dict)
+    default_bonus: float = 0.0
+
+    def b(self, v: str) -> float:
+        if v == self.start:
+            return 0.0
+        return self.bonus.get(v, self.default_bonus)
+
+    def bonus_of(self, nodes) -> float:
+        if not self.bonus and not self.default_bonus:
+            return 0.0
+        return sum(self.b(v) for v in nodes)
+
+
+def with_stability(space: "SearchSpace", prior, mu: float, affected=()) -> "SearchSpace":
+    """Copy of the space that pays ``mu`` for every node of ``prior`` it drops, except the ``affected`` ones
+    (nodes whose value the latest change touched: those are free to go). The budget is fixed, so this is
+    -mu per swap of an unaffected node, and 0 for replacing what the feedback made worse."""
+    import dataclasses
+    if not mu:
+        return dataclasses.replace(space, bonus={}, default_bonus=0.0)
+    affected = set(affected)
+    return dataclasses.replace(space, bonus={v: mu for v in prior if v in space.allowed and v not in affected},
+                               default_bonus=0.0)
+
+
+def with_refund_penalty(space: "SearchSpace", keep, lam: float) -> "SearchSpace":
+    """Copy of the space where each node outside ``keep`` costs lam (it will be refunded later)."""
+    import dataclasses
+    return dataclasses.replace(space, bonus={v: 0.0 for v in keep if v in space.allowed}, default_bonus=-lam)
 
 
 def build_space(snap: Snapshot, cls_name: str, prof: Profile, ascendancy_name: str | None = None,
@@ -120,12 +153,14 @@ def greedy_fill(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, lev
             break
         base = ev.score(totals, level)
         cum: dict[str, dict] = {}
+        cumb: dict[str, float] = {}
         best = None
         for v in sorted(found, key=lambda x: (found[x][0], x)):
             d, p = found[v]
             prev = cum.get(p, totals)
             cum[v] = add_into(prev, space.feats.get(v, {}))
-            gain = ev.score(cum[v], level) - base
+            cumb[v] = cumb.get(p, 0.0) + space.b(v)
+            gain = ev.score(cum[v], level) - base + cumb[v]
             ratio = gain / d
             key = (ratio, -d)
             if best is None or key > best[0]:
@@ -150,30 +185,37 @@ def _leaves(space: SearchSpace, S: set[str]) -> list[str]:
     return sorted(out)
 
 
+def set_score(space: SearchSpace, ev: Evaluator, S, level: int) -> float:
+    """Model score of a node set plus the space's per-node terms (stability / refund penalty)."""
+    return ev.score(totals_of(space, S), level) + space.bonus_of(S)
+
+
 def local_search(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, level: int,
                  time_limit: float = 20.0) -> set[str]:
     t0 = time.time()
-    best_score = ev.score(totals_of(space, S), level)
+    best_score = set_score(space, ev, S, level)
     improved = True
     while improved and time.time() - t0 < time_limit:
         improved = False
         for k in (1, 2, 3, 5, 8):
             base_tot = totals_of(space, S)
-            losses = sorted(((best_score - ev.score(add_into(base_tot, space.feats.get(l, {}), -1), level), l)
-                             for l in _leaves(space, S)))
+            base_b = space.bonus_of(S)
+            losses = sorted(((best_score - ev.score(add_into(base_tot, space.feats.get(l, {}), -1), level)
+                              - base_b + space.b(l), l) for l in _leaves(space, S)))
             for _, first in losses[:6]:
                 T = set(S)
                 T.discard(first)
                 for _ in range(k - 1):
                     tt = totals_of(space, T)
-                    cur = ev.score(tt, level)
-                    cand = sorted((cur - ev.score(add_into(tt, space.feats.get(l, {}), -1), level), l)
+                    tb = space.bonus_of(T)
+                    cur = ev.score(tt, level) + tb
+                    cand = sorted((cur - ev.score(add_into(tt, space.feats.get(l, {}), -1), level) - tb + space.b(l), l)
                                   for l in _leaves(space, T))
                     if not cand:
                         break
                     T.discard(cand[0][1])
                 T = greedy_fill(space, ev, T, budget, level)
-                sc = ev.score(totals_of(space, T), level)
+                sc = set_score(space, ev, T, level)
                 if sc > best_score + 1e-9:
                     S, best_score, improved = T, sc, True
                     break
@@ -184,8 +226,45 @@ def local_search(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, le
     return S
 
 
-def optimize(space: SearchSpace, ev: Evaluator, budget: int, level: int, time_limit: float = 20.0) -> set[str]:
-    S = greedy_fill(space, ev, {space.start}, budget, level)
+def trim_to_budget(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, level: int) -> set[str]:
+    """Remove the least valuable leaves until len(S) - 1 <= budget (required nodes stay)."""
+    S = set(S)
+    while len(S) - 1 > budget:
+        tt = totals_of(space, S)
+        leaves = _leaves(space, S)
+        if not leaves:
+            break
+        cur = ev.score(tt, level)
+        worst = min(leaves, key=lambda l: (cur - ev.score(add_into(tt, space.feats.get(l, {}), -1), level)
+                                           + space.b(l), l))
+        S.discard(worst)
+    return S
+
+
+def connected_part(space: SearchSpace, S) -> set[str]:
+    """The nodes of S reachable from the class start through S (inside the allowed space)."""
+    seen = {space.start}
+    stack = [space.start]
+    S = set(S)
+    while stack:
+        u = stack.pop()
+        for v in space.adj.get(u, []):
+            if v in S and v not in seen:
+                seen.add(v)
+                stack.append(v)
+    return seen
+
+
+def optimize(space: SearchSpace, ev: Evaluator, budget: int, level: int, time_limit: float = 20.0,
+             warm_start=None) -> set[str]:
+    """Greedy + local search. ``warm_start``: start from this node set (e.g. the previous version's tree),
+    keeping its connected part inside the allowed space, trimmed or filled to the budget."""
+    if warm_start:
+        S = connected_part(space, warm_start)
+        S = trim_to_budget(space, ev, S, budget, level)
+        S = greedy_fill(space, ev, S, budget, level)
+    else:
+        S = greedy_fill(space, ev, {space.start}, budget, level)
     return local_search(space, ev, S, budget, level, time_limit)
 
 

@@ -13,7 +13,7 @@ judgment in a file the CLI validates. Outputs are:
 - `.build` files for the in-game Build Planner (`Documents/My Games/Path of Exile 2/BuildPlanner/`)
 - a guide in Markdown: tables generated from the build + prose you write in slots
 
-## Status of this version (0.5.0) — read before promising anything
+## Status of this version (0.6.0) — read before promising anything
 
 | Capability | Status |
 |---|---|
@@ -33,6 +33,7 @@ judgment in a file the CLI validates. Outputs are:
 | Weapon set passives (IR, emitter, importer, optimizer pass via `spec.weapon_set_allocation`) | ✅ |
 | Guide generation (S9): generated tables + prose slots + prose lint | ✅ (`docs/guide-style.md`) |
 | Review packet (S10), review record | ✅ (`prompts/roles/reviewer.md`) |
+| Iteration (S11): feedback, locks, character state, stability, minimal-change sequencing, diff, bisect | ✅ (`docs/iteration.md`) |
 
 If the user asks for something marked ❌, **say so plainly**.
 
@@ -42,6 +43,11 @@ user the trade-off and confirm, then `optimize <slug> --alpha <chosen>`. Skills:
 supports with `gems supports`, write them into `ir.json` (`skills[].supports[]`, ids from `lookup`/`gems`), run
 `gems check`, then `render`. `gems profile` turns the chosen gems into profile hints for the next `optimize`.
 Gear is out of scope (only the constraints the build imposes, as notes).
+
+**Iteration:** when the user comes back with feedback or a request, follow `docs/iteration.md`: write
+`feedback.json` entries, show the effects in plain words, `feedback apply` after the user agrees, then `next` until
+`done`. Ask for the character's level and the version they follow (`character`) before changing the tree: with
+respec `none`, what is already allocated never changes.
 
 **Guide and review:** after `render`, write the prose slots in `builds/<slug>/versions/v<N>/prose/<slot>.md`
 (`docs/guide-style.md`), run `guide <slug>` until the lint is clean, then `review <slug>` and give
@@ -76,6 +82,12 @@ If it fails, stop and report the failing check to the user.
 | `diff <slug> <a> <b>` | What changed between two versions |
 | `guide <slug>` | Render the guide (`<name> - guia.md` / `- guide.md`) and lint the prose slots |
 | `review <slug>` / `review <slug> --record <review.json>` | Write the S10 review packet / store the reviewer's answer |
+| `feedback <slug> add <entry.json>` / `list` / `apply` / `reject --id fb-002` | Structured feedback (confirm with the user before `apply`) |
+| `character <slug> --level N --version V [--missing …] [--extra …]` | The real character: what is already allocated |
+| `lock <slug> --node X / --gem Y / --button "Skill=RT" [--ban]`, `unlock`, `locks` | Decisions regeneration must keep |
+| `optimize <slug> [--stability high\|medium\|low\|none] [--fresh]` | With a current version: change the tree as little as possible |
+| `bisect <slug>` / `bisect <slug> --report "A=ok,B=fail"` | Find what makes the game refuse a `.build` |
+| `mechanics [term]` | Mechanics confirmed/refuted in game (`knowledge/mechanics.json`) |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
 | `coverage [--classes Warrior,Shadow] [--build <file or slug>]` | How much passive text is understood; most frequent gaps |
@@ -129,6 +141,8 @@ Add `--json` to any command for machine-readable output.
     The 24 can also be spent as weapon set points: each set holds up to 24 weapon-set-only nodes, paid from the
     same pool as `regular + max(set 1, set 2)`. Sources disagree in places and the quest timing per level is an
     estimate: say so (I) when the user relies on exact levels.
+15. **Feedback is applied only after the user agrees** with what you understood. Record their words in `text`;
+    never apply a lock, ban or removal the user did not ask for.
 
 ## IR quick reference
 

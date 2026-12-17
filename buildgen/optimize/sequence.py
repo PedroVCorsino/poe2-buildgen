@@ -9,7 +9,11 @@ from dataclasses import dataclass
 from ..buildfile.locale import Locale
 from .model import (ARCHETYPE_ALPHA, Evaluator, Profile, add_into, level_for_point, level_for_weapon_set_point,
                     load_model, phase_key, points_at_level, weapon_set_points_at_level)
-from .search import SearchSpace, _bfs_paths, _path, build_space, greedy_fill, optimize, totals_of
+from .search import (SearchSpace, _bfs_paths, _path, build_space, greedy_fill, optimize, totals_of,
+                     with_stability)
+
+# Stability presets (mu per changed node, in units of the model score; see docs/iteration.md).
+STABILITY = {"none": 0.0, "low": 0.001, "medium": 0.006, "high": 0.02}
 
 CHECKPOINT_LEVELS = (12, 22, 33, 44, 55, 65, 80)
 ATTRIBUTE_LOOKAHEAD = 5
@@ -49,12 +53,143 @@ def sequence(space: SearchSpace, ev: Evaluator, S: set[str], alpha_leveling: flo
     return order
 
 
-def choose_attributes(space: SearchSpace, ev: Evaluator, order: list[str], window: int = 12) -> dict[str, str]:
+def affected_nodes(snap, old_spec: dict, new_spec: dict, nodes) -> set[str]:
+    """Nodes whose modelled features differ between two specs (what a feedback/spec change touched).
+    An objective change (alpha/archetype) or a class change touches every node."""
+    from .model import node_features
+    o_obj, n_obj = old_spec.get("objective") or {}, new_spec.get("objective") or {}
+    if (o_obj.get("alpha"), o_obj.get("archetype")) != (n_obj.get("alpha"), n_obj.get("archetype")) or \
+            old_spec.get("class") != new_spec.get("class"):
+        return set(nodes)
+    model = load_model()
+    po, pn = Profile.from_dict(old_spec.get("profile") or {}), Profile.from_dict(new_spec.get("profile") or {})
+    out = set()
+    for sid in nodes:
+        n = snap.nodes.get(sid)
+        if n and node_features(n, po, model) != node_features(n, pn, model):
+            out.add(sid)
+    return out
+
+
+def _best_path(space: SearchSpace, ev: Evaluator, A: set[str], totals: dict, through: set[str], level: int,
+               alpha: float | None = None):
+    """Best path from A through ``through`` nodes only, by score gain per point at ``level``."""
+    adj = {u: [v for v in space.adj[u] if v in through or v in A] for u in A | through}
+    sub = SearchSpace(space.snap, space.start, A | through, adj, space.feats, [])
+    found, parent = _bfs_paths(sub, A, 10)
+    found = {v: x for v, x in found.items() if v in through}
+    if not found:
+        return None
+    base = ev.score(totals, level, alpha)
+    cum: dict[str, dict] = {}
+    best = None
+    for v in sorted(found, key=lambda x: (found[x][0], x)):
+        d, p = found[v]
+        cum[v] = add_into(cum.get(p, totals), space.feats.get(v, {}))
+        key = ((ev.score(cum[v], level, alpha) - base) / d, -d)
+        if best is None or key > best[0]:
+            best = (key, v)
+    return _path(best[1], parent, A)
+
+
+def sequence_stable(space: SearchSpace, ev: Evaluator, S: set[str], prior_order: list[str],
+                    prefix: list[str] | None = None, alpha_leveling: float | None = None) -> list[str]:
+    """Order S changing the previous allocation order as little as possible.
+
+    The locked prefix comes first, unchanged. Then the previous order is replayed: kept nodes keep their
+    relative order (delayed only while not yet connected), and each removed node's slot is given to the best
+    path of new nodes reachable at that point. Whatever is left goes last, best gain per point first.
+    """
+    S = set(S)
+    A = {space.start}
+    order: list[str] = []
+    totals: dict = {}
+
+    def place(v: str) -> None:
+        nonlocal totals
+        A.add(v)
+        order.append(v)
+        totals = add_into(totals, space.feats.get(v, {}))
+
+    for v in prefix or []:
+        if v in S and v not in A:
+            place(v)
+    prior_set = set(prior_order)
+    new_nodes = {v for v in S if v not in prior_set and v not in A}
+    pending: list[str] = []
+
+    def connected(v: str) -> bool:
+        return any(u in A for u in space.adj[v])
+
+    def flush() -> None:
+        progress = True
+        while progress:
+            progress = False
+            for v in list(pending):
+                if connected(v):
+                    pending.remove(v)
+                    place(v)
+                    progress = True
+
+    def place_new() -> int:
+        path = _best_path(space, ev, A, totals, new_nodes - A, level_for_point(len(order) + 1), alpha_leveling)
+        if not path:
+            return 0
+        for x in path:
+            place(x)
+        return len(path)
+
+    debt = 0   # slots of removed nodes not yet given to new nodes (new nodes go in as soon as they connect)
+
+    def pay() -> None:
+        nonlocal debt
+        while debt > 0:
+            n = place_new()
+            if not n:
+                break
+            debt -= n
+            flush()
+
+    for v in prior_order:
+        if v in A:
+            continue
+        if v in S:
+            if connected(v):
+                place(v)
+                flush()
+                pay()
+            else:
+                pending.append(v)
+        else:
+            debt += 1
+            pay()
+    while len(A) < len(S):
+        flush()
+        if len(A) >= len(S):
+            break
+        if not place_new():
+            path = _best_path(space, ev, A, totals, S - A, level_for_point(len(order) + 1), alpha_leveling)
+            if not path:
+                raise RuntimeError("tree is not connected; cannot sequence")
+            for x in path:
+                place(x)
+            for x in path:
+                if x in pending:
+                    pending.remove(x)
+    return order
+
+
+def choose_attributes(space: SearchSpace, ev: Evaluator, order: list[str], window: int = 12,
+                      fixed: dict[str, str] | None = None, preferred: dict[str, str] | None = None) -> dict[str, str]:
     """Pick Strength/Dexterity/Intelligence for every attribute node.
 
     Each attribute node goes to the attribute whose *earliest* future shortfall comes first, counting
-    the fixed +Str/+Dex/+Int nodes that will be taken before that level. Spare points go to
-    ``primary_attribute``."""
+    the fixed +Str/+Dex/+Int nodes that will be taken before that level. Spare points go to the
+    ``preferred`` choice for that node (the previous version's, for stability), else ``primary_attribute``.
+    ``fixed`` choices (already allocated in game) are kept as they are."""
+    fixed = fixed or {}
+    preferred = preferred or {}
+    rev = {"Strength": "str", "Dexterity": "dex", "Intelligence": "int"}
     names = {"str": "Strength", "dex": "Dexterity", "int": "Intelligence"}
     attrs = ("str", "dex", "int")
     levels = [level_for_point(k) for k in range(1, len(order) + 1)]
@@ -76,8 +211,13 @@ def choose_attributes(space: SearchSpace, ev: Evaluator, order: list[str], windo
     for k, sid in enumerate(order):
         if not space.snap.nodes[sid].get("attributeOptions"):
             continue
+        if sid in fixed and fixed[sid] in rev:
+            choices[sid] = fixed[sid]
+            chosen[rev[fixed[sid]]] += 5
+            continue
         lvl_now = levels[k]
-        best, best_key = ev.prof.primary_attribute, None
+        best = rev.get(preferred.get(sid, ""), ev.prof.primary_attribute)
+        best_key = None
         for a in attrs:
             first = None
             for lv in [lvl_now] + [c for c in check_levels if c > lvl_now]:
@@ -121,10 +261,19 @@ class TreePlan:
     candidates: list[dict]
     attribute_rows: list[dict]
     weapon_sets: dict = None   # {set: [sid, ...]} extra nodes bought with weapon set points
+    mu: float = 0.0            # stability weight used
+    locked: int = 0            # nodes kept as already allocated (character prefix)
 
 
 def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None = None,
-              time_limit: float = 20.0, locked_prefix: list[str] | None = None) -> TreePlan:
+              time_limit: float = 20.0, locked_prefix: list[str] | None = None,
+              prior: dict | None = None, mu: float | None = None, locked_attrs: dict | None = None,
+              extra_required: list[str] | None = None, extra_banned: list[str] | None = None,
+              affected: set | None = None) -> TreePlan:
+    """S4 + S5. With ``prior`` ({"order": [...], "attrs": {...}} of the current version) the search starts from
+    that tree and pays ``mu`` for each of its nodes it drops, except the ``affected`` ones (whose value the
+    change touched); ``locked_prefix`` (+ ``locked_attrs``) is what the character already allocated: kept
+    first, in the same order, with the same attribute choices."""
     model = load_model()
     prof = Profile.from_dict(spec.get("profile") or {})
     cls_name = spec["class"]
@@ -138,22 +287,40 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
     budget = budget or points_at_level(to_level) - max(ws_alloc.values(), default=0)
     obj = spec.get("objective") or {}
     a0 = alpha if alpha is not None else obj.get("alpha") or ARCHETYPE_ALPHA.get(obj.get("archetype", "balanced"), 0.5)
-    required = list(cons.get("required_nodes", [])) + list(locked_prefix or [])
-    space = build_space(snap, cls_name, prof, asc_name, cons.get("banned_nodes"), cons.get("banned_mechanics"),
+    required = list(cons.get("required_nodes", [])) + list(extra_required or []) + list(locked_prefix or [])
+    banned = list(cons.get("banned_nodes", [])) + list(extra_banned or [])
+    space = build_space(snap, cls_name, prof, asc_name, banned, cons.get("banned_mechanics"),
                         cons.get("allow_keystones"), required, model)
+    lost = [r for r in (locked_prefix or []) if r not in space.allowed]
+    if lost:
+        raise ValueError("allocated nodes are outside the search space (banned by constraints or locks): "
+                         + ", ".join(snap.nodes[x]["name"] for x in lost if x in snap.nodes))
+    prior_order = [x for x in (prior or {}).get("order", []) if x in snap.nodes]
+    if mu is None:
+        mu = STABILITY.get((spec.get("iteration") or {}).get("stability", "high"), 0.0) if prior_order else 0.0
+    if prior_order and mu:
+        space = with_stability(space, set(prior_order), mu, affected or ())
     mode = horizon.get("mode", "full")
-    alphas = [a0] if mode == "endgame" else sorted({round(max(0.05, min(0.95, a0 + d)), 2) for d in (-0.1, 0.0, 0.1)})
+    if mode == "endgame" or prior_order:
+        alphas = [a0]   # an iteration changes what the feedback asks for, not the damage/defence balance
+    else:
+        alphas = sorted({round(max(0.05, min(0.95, a0 + d)), 2) for d in (-0.1, 0.0, 0.1)})
     cands = []
+    ev0 = Evaluator(snap, prof, cls_name, a0, model)
     for a in alphas:
         ev = Evaluator(snap, prof, cls_name, a, model)
-        S = optimize(space, ev, budget, to_level, time_limit / len(alphas))
-        ev0 = Evaluator(snap, prof, cls_name, a0, model)
-        order = sequence(space, ev0, S) if not locked_prefix else _sequence_with_prefix(space, ev0, S, locked_prefix)
+        warm = set(prior_order) | {space.start} if prior_order else None
+        S = optimize(space, ev, budget, to_level, time_limit / len(alphas), warm_start=warm)
+        if prior_order:
+            order = sequence_stable(space, ev0, S, prior_order, locked_prefix)
+        elif locked_prefix:
+            order = _sequence_with_prefix(space, ev0, S, locked_prefix)
+        else:
+            order = sequence(space, ev0, S)
         t_end = totals_of(space, S)
         cands.append({"alpha": a, "nodes": S, "order": order, "end": ev0.score(t_end, to_level),
                       "D": ev0.damage(t_end), "E": ev0.survival(t_end, to_level)})
     # leveling quality: prefix score at checkpoints, relative to the best candidate at that checkpoint
-    ev0 = Evaluator(snap, prof, cls_name, a0, model)
     if mode != "endgame" and len(cands) > 1:
         for lv in CHECKPOINT_LEVELS:
             n = points_at_level(lv)
@@ -167,13 +334,14 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
         for c in cands:
             c["combined"] = c["end"]
     best = max(cands, key=lambda c: (c["combined"], -abs(c["alpha"] - a0)))
-    attrs = choose_attributes(space, ev0, best["order"])
+    attrs = choose_attributes(space, ev0, best["order"], fixed=locked_attrs or {},
+                              preferred=(prior or {}).get("attrs") or {})
     # Weapon set points: extra nodes that only count while that weapon set is active.
     weapon_sets = {}
     if ws_alloc:
         import dataclasses
-        ws_space = dataclasses.replace(space, allowed={s for s in space.allowed if s == space.start or
-                                                       snap.nodes[s]["kind"] not in ("keystone", "jewel")})
+        ws_space = dataclasses.replace(space, allowed={x for x in space.allowed if x == space.start or
+                                                       snap.nodes[x]["kind"] not in ("keystone", "jewel")})
     for set_id, n in sorted(ws_alloc.items()):
         order_ws: list[str] = []
         greedy_fill(ws_space, ev0, set(best["nodes"]), len(best["nodes"]) - 1 + n, to_level, order_ws)
@@ -181,7 +349,8 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
     return TreePlan(nodes=sorted(best["nodes"]), order=best["order"], attrs=attrs, alpha=best["alpha"],
                     damage=best["D"], survival=best["E"], score=best["end"],
                     candidates=[{k: c[k] for k in ("alpha", "end", "combined", "D", "E")} for c in cands],
-                    attribute_rows=attribute_report(space, ev0, best["order"], attrs), weapon_sets=weapon_sets)
+                    attribute_rows=attribute_report(space, ev0, best["order"], attrs), weapon_sets=weapon_sets,
+                    mu=mu, locked=len(locked_prefix or []))
 
 
 def _sequence_with_prefix(space, ev, S, prefix):
@@ -191,12 +360,21 @@ def _sequence_with_prefix(space, ev, S, prefix):
 
 
 def apply_plan_to_ir(ir: dict, plan: TreePlan, snap, lang: str) -> dict:
-    """Replace the IR's main-tree nodes with the plan (start, ascendancy, skills and gear are kept)."""
+    """Replace the IR's main-tree nodes with the plan (start, ascendancy, skills and gear are kept).
+
+    The first ``plan.locked`` nodes are what the character already allocated: their entries (level, phase,
+    attribute choice, note) are copied from the current IR unchanged."""
     loc = Locale(lang)
     model = load_model()
+    old = {n["sid"]: n for n in ir["tree"].get("nodes", [])}
     nodes = []
     for k, sid in enumerate(plan.order, start=1):
         node = snap.nodes[sid]
+        if k <= plan.locked and sid in old:
+            entry = {key: v for key, v in old[sid].items() if key not in ("text_raw", "interval_raw", "fp")}
+            entry["order"] = k
+            nodes.append(entry)
+            continue
         level = level_for_point(k)
         entry = {"sid": sid, "order": k, "level": level, "phase": loc.t(phase_key(level, model))}
         if sid in plan.attrs:
