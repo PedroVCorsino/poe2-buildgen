@@ -7,9 +7,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..buildfile.locale import Locale
-from .model import (ARCHETYPE_ALPHA, Evaluator, Profile, add_into, level_for_point, load_model, phase_key,
-                    points_at_level)
-from .search import SearchSpace, _bfs_paths, _path, build_space, optimize, totals_of
+from .model import (ARCHETYPE_ALPHA, Evaluator, Profile, add_into, level_for_point, level_for_weapon_set_point,
+                    load_model, phase_key, points_at_level, weapon_set_points_at_level)
+from .search import SearchSpace, _bfs_paths, _path, build_space, greedy_fill, optimize, totals_of
 
 CHECKPOINT_LEVELS = (12, 22, 33, 44, 55, 65, 80)
 ATTRIBUTE_LOOKAHEAD = 5
@@ -120,6 +120,7 @@ class TreePlan:
     score: float
     candidates: list[dict]
     attribute_rows: list[dict]
+    weapon_sets: dict = None   # {set: [sid, ...]} extra nodes bought with weapon set points
 
 
 def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None = None,
@@ -131,7 +132,10 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
     cons = spec.get("constraints") or {}
     horizon = spec.get("horizon") or {}
     to_level = int(horizon.get("to_level", 96))
-    budget = budget or points_at_level(to_level)
+    # Weapon set nodes (only when the spec asks for them) are paid from the same pool: regular + max(set1, set2).
+    ws_alloc = {int(k): min(int(v), weapon_set_points_at_level(to_level, model))
+                for k, v in (spec.get("weapon_set_allocation") or {}).items() if int(v) > 0}
+    budget = budget or points_at_level(to_level) - max(ws_alloc.values(), default=0)
     obj = spec.get("objective") or {}
     a0 = alpha if alpha is not None else obj.get("alpha") or ARCHETYPE_ALPHA.get(obj.get("archetype", "balanced"), 0.5)
     required = list(cons.get("required_nodes", [])) + list(locked_prefix or [])
@@ -164,10 +168,20 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
             c["combined"] = c["end"]
     best = max(cands, key=lambda c: (c["combined"], -abs(c["alpha"] - a0)))
     attrs = choose_attributes(space, ev0, best["order"])
+    # Weapon set points: extra nodes that only count while that weapon set is active.
+    weapon_sets = {}
+    if ws_alloc:
+        import dataclasses
+        ws_space = dataclasses.replace(space, allowed={s for s in space.allowed if s == space.start or
+                                                       snap.nodes[s]["kind"] not in ("keystone", "jewel")})
+    for set_id, n in sorted(ws_alloc.items()):
+        order_ws: list[str] = []
+        greedy_fill(ws_space, ev0, set(best["nodes"]), len(best["nodes"]) - 1 + n, to_level, order_ws)
+        weapon_sets[int(set_id)] = order_ws
     return TreePlan(nodes=sorted(best["nodes"]), order=best["order"], attrs=attrs, alpha=best["alpha"],
                     damage=best["D"], survival=best["E"], score=best["end"],
                     candidates=[{k: c[k] for k in ("alpha", "end", "combined", "D", "E")} for c in cands],
-                    attribute_rows=attribute_report(space, ev0, best["order"], attrs))
+                    attribute_rows=attribute_report(space, ev0, best["order"], attrs), weapon_sets=weapon_sets)
 
 
 def _sequence_with_prefix(space, ev, S, prefix):
@@ -192,6 +206,17 @@ def apply_plan_to_ir(ir: dict, plan: TreePlan, snap, lang: str) -> dict:
         entry["weapon_set"] = 0
         nodes.append(entry)
     ir["tree"]["nodes"] = nodes
+    ws_nodes = []
+    for set_id, order_ws in sorted((plan.weapon_sets or {}).items()):
+        for k, sid in enumerate(order_ws, start=1):
+            node = snap.nodes[sid]
+            # paid after the regular route: point (regular count + k), and the set must hold k weapon set points
+            level = max(level_for_weapon_set_point(k, model), level_for_point(len(plan.order) + k, model))
+            e = {"sid": sid, "set": set_id, "order": k, "level": level, "phase": loc.t(phase_key(level, model))}
+            if node["kind"] in ("notable", "keystone"):
+                e["note"] = f"{node['name']}: " + "; ".join(x.replace("\n", "; ") for x in node["stats"])
+            ws_nodes.append(e)
+    ir["tree"]["weapon_set_nodes"] = ws_nodes
     ir["tree"].pop("layout_raw", None)
     ir["meta"]["text_mode"] = "canonical"
     ir["meta"].pop("title_override", None)

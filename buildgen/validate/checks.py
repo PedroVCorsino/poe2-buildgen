@@ -261,8 +261,57 @@ def check_passives(build: dict, snap: Snapshot, rep: Report) -> None:
                         f"starts at level {iv[0]}, earlier than the previous node ({last})")
             if iv:
                 last = max(last, iv[0])
-    rep.add("info", "not_checked", "$.passives",
-            "points available per level (level + quest points) are not checked yet")
+    _check_points(build, snap, rep)
+
+
+def _check_points(build: dict, snap: Snapshot, rep: Report) -> None:
+    """Passive points per level: regular + max(set1, set2) <= points(L); each set <= weapon set points(L)."""
+    from ..optimize.model import load_model, points_at_level, weapon_set_points_at_level
+    mode = load_model()["quest_points"].get("mode", "regular")
+    nodes = snap.nodes
+    regular, by_set = [], {}
+    for i, p in enumerate(build.get("passives") or []):
+        if not isinstance(p, dict) or p.get("id") not in nodes:
+            continue
+        n = nodes[p["id"]]
+        if n.get("ascendancy") or n["kind"] in ("class_start", "ascendancy_start"):
+            continue
+        iv = _interval(p.get("level_interval")) or (1, 100)
+        if p.get("weapon_set") in (1, 2):
+            by_set.setdefault(p["weapon_set"], []).append(iv[0])
+            if n["kind"] in ("keystone", "jewel"):
+                rep.add("error", "weapon_set_kind", f"$.passives[{i}]",
+                        f"{n['name']}: keystones and jewel sockets cannot be weapon set passives")
+        else:
+            regular.append(iv[0])
+    hint = (" (quest points counted as weapon-set-only: model quest_points.mode)" if mode != "regular" else "")
+    total = len(regular) + max((len(v) for v in by_set.values()), default=0)
+    if total > points_at_level(100):
+        rep.add("warning", "points_over", "$.passives",
+                f"{total} points used (regular + largest weapon set); only {points_at_level(100)} exist at level 100{hint}",
+                "remove passives")
+        return
+    for k, v in sorted(by_set.items()):
+        if len(v) > weapon_set_points_at_level(100):
+            rep.add("warning", "points_over", "$.passives",
+                    f"weapon set {k} holds {len(v)} nodes; the cap is {weapon_set_points_at_level(100)}")
+    starts = regular + [x for v in by_set.values() for x in v]
+    if not starts or max(starts) <= 1:
+        return  # full-tree file: levels are not encoded in intervals
+    for level in range(1, 101):
+        used = sum(1 for x in regular if x <= level) + max((sum(1 for x in v if x <= level) for v in by_set.values()),
+                                                         default=0)
+        if used > points_at_level(level):
+            rep.add("warning", "points_over", "$.passives",
+                    f"by level {level} the plan uses {used} points; only {points_at_level(level)} are available{hint}",
+                    "shift those passives to later levels")
+            break
+        bad = [k for k, v in by_set.items() if sum(1 for x in v if x <= level) > weapon_set_points_at_level(level)]
+        if bad:
+            rep.add("warning", "points_over", "$.passives",
+                    f"by level {level} weapon set {bad[0]} uses more nodes than the weapon set points earned "
+                    f"({weapon_set_points_at_level(level)})", "shift those passives to later levels")
+            break
 
 
 def check_skills(build: dict, snap: Snapshot, rep: Report) -> None:

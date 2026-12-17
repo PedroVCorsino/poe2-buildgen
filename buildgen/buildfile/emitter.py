@@ -106,7 +106,7 @@ def emit_build(ir: dict, variant: str = "full", lang: str | None = None, locale_
     total = len(nodes)
     total_paid = sum(1 for a in asc if not a.get("free"))
 
-    sections = {"start": [], "node": [], "asc": []}
+    sections = {"start": [], "node": [], "asc": [], "ws": []}
     if start:
         cls = None
         if ir.get("ascendancy"):
@@ -121,6 +121,17 @@ def emit_build(ir: dict, variant: str = "full", lang: str | None = None, locale_
         sections["start"].append(_passive(start, text, variant, raw, imported, None))
     for n in nodes:
         sections["node"].append(_passive(n, _node_text(n, total, loc), variant, raw, imported, total))
+    ws_nodes = tree.get("weapon_set_nodes", [])
+    for w in ws_nodes:
+        total_set = sum(1 for x in ws_nodes if x["set"] == w["set"])
+        phase = loc.t("node.phase_sep") + w["phase"] if w.get("phase") else ""
+        lines = [loc.t("node.order_ws", set=w["set"], order=w["order"], total=total_set, level=w.get("level", "?"),
+                       phase=phase)]
+        if w.get("note"):
+            lines.append(w["note"])
+        total_set_entry = total_set
+        w.setdefault("weapon_set", w["set"])
+        sections["ws"].append(_passive(w, "\n".join(lines), variant, raw, imported, total_set_entry))
     trial_levels = meta.get("trial_levels") or DEFAULT_TRIAL_LEVELS
     for a in asc:
         t = a.get("trial")
@@ -132,7 +143,7 @@ def emit_build(ir: dict, variant: str = "full", lang: str | None = None, locale_
         cursors = {k: iter(v) for k, v in sections.items()}
         passives = [next(cursors[tag]) for tag in layout]
     else:
-        passives = sections["start"] + sections["node"] + sections["asc"]
+        passives = sections["start"] + sections["node"] + sections["ws"] + sections["asc"]
 
     out: dict = {"name": build_title(ir, variant, loc)}
     for key in ("author", "link", "description"):

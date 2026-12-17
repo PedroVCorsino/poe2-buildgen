@@ -115,7 +115,7 @@ def validate_ir(ir: dict) -> list[str]:
     return p
 
 
-_FP_FIELDS = ("sid", "order", "level", "phase", "attr", "note", "trial", "index", "free", "weapon_set")
+_FP_FIELDS = ("sid", "order", "level", "phase", "attr", "note", "trial", "index", "free", "weapon_set", "set")
 
 
 def fingerprint(entry: dict, total: int | None = None) -> str:

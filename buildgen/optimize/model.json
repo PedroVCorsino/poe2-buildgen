@@ -127,8 +127,21 @@
    "phase.final"
   ]
  ],
- "quest_points": {
-  "_doc": "cumulative bonus passive points from quests by character level; taken from the four builds that agree (Cinder Anvil, Para de dar respec, Ve se joga, Instinto). Hypothesis H: Sorrowstead used half of this.",
+ "gear_strength_requirement": {
+  "value": 250,
+  "_doc": "sum of Str requirements of boots+gloves+helmet at endgame for Str bases (I)"
+ },
+ "flag_values": [
+  {
+   "match": "damage_with_hits_is_lucky",
+   "feature": "dmg_more_log",
+   "value": 0.22,
+   "uptime_from_text": true,
+   "_doc": "Lucky damage ≈ +22% average for a uniform roll between min and max = max/min ≈ 2 (I)"
+  }
+ ],
+ "weapon_set_points": {
+  "_doc": "Cap on weapon set specific nodes per set (set 1, set 2): each set can hold up to the weapon set points earned so far (max 24). One regular point converted to a weapon set point buys one node in set 1 AND one in set 2, so the regular budget pays max(set1, set2). Keystones and jewel sockets cannot be weapon set nodes.",
   "table": [
    [
     10,
@@ -172,17 +185,50 @@
    ]
   ]
  },
- "gear_strength_requirement": {
-  "value": 250,
-  "_doc": "sum of Str requirements of boots+gloves+helmet at endgame for Str bases (I)"
- },
- "flag_values": [
-  {
-   "match": "damage_with_hits_is_lucky",
-   "feature": "dmg_more_log",
-   "value": 0.22,
-   "uptime_from_text": true,
-   "_doc": "Lucky damage ≈ +22% average for a uniform roll between min and max = max/min ≈ 2 (I)"
-  }
- ]
+ "quest_points": {
+  "_doc": "Campaign quest rewards: 24 passive points, +2 at a time (Book of Specialisation and similar). Most sources (poe2wiki, mobalytics, conquestcapped 1.0, forum) say they are normal points that can ALSO be spent as weapon set points: 99 + 24 = 123 total. One 1.0 page also calls them weapon-set-only (conflict, H). mode 'regular' = they count as normal points (default); mode 'weapon_set_only' = regular points are only level-ups. Timing by level is I (taken from the earlier builds).",
+  "mode": "regular",
+  "table": [
+   [
+    10,
+    2
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    25,
+    6
+   ],
+   [
+    28,
+    8
+   ],
+   [
+    34,
+    10
+   ],
+   [
+    44,
+    12
+   ],
+   [
+    51,
+    16
+   ],
+   [
+    61,
+    18
+   ],
+   [
+    62,
+    22
+   ],
+   [
+    64,
+    24
+   ]
+  ]
+ }
 }

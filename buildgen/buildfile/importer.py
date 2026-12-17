@@ -116,6 +116,7 @@ def import_build(build: dict, snapshot: Snapshot, lang: str = "pt-BR") -> dict:
     start = None
     nodes: list[dict] = []
     asc: list[dict] = []
+    ws_nodes: list[dict] = []
     layout: list[str] = []  # original order of the passives array, as section tags
     for raw in build.get("passives", []):
         entry = raw if isinstance(raw, dict) else {"id": raw}
@@ -167,6 +168,18 @@ def import_build(build: dict, snapshot: Snapshot, lang: str = "pt-BR") -> dict:
                 a["level"] = lvl
             asc.append(a)
             layout.append("asc")
+        elif entry.get("weapon_set") in (1, 2):
+            fields = _parse_node_text(text)
+            wsn = dict(common)
+            wsn["set"] = entry["weapon_set"]
+            wsn["order"] = sum(1 for x in ws_nodes if x["set"] == entry["weapon_set"]) + 1
+            lvl = iv[0] if iv and iv[0] > 1 else fields.get("level")
+            if lvl:
+                wsn["level"] = lvl
+            if fields.get("note"):
+                wsn["note"] = fields["note"]
+            ws_nodes.append(wsn)
+            layout.append("ws")
         else:
             fields = _parse_node_text(text)
             n = dict(common)
@@ -224,7 +237,7 @@ def import_build(build: dict, snapshot: Snapshot, lang: str = "pt-BR") -> dict:
         "ir_version": IR_VERSION,
         "meta": meta,
         "ascendancy": build.get("ascendancy"),
-        "tree": {"start": start, "nodes": nodes, "ascendancy": asc},
+        "tree": {"start": start, "nodes": nodes, "ascendancy": asc, **({"weapon_set_nodes": ws_nodes} if ws_nodes else {})},
         "skills": skills,
         "gear": gear,
     }
@@ -233,9 +246,11 @@ def import_build(build: dict, snapshot: Snapshot, lang: str = "pt-BR") -> dict:
     paid = sum(1 for a in asc if not a.get("free"))
     for a in asc:
         a["fp"] = fingerprint(a, paid)
+    for w in ws_nodes:
+        w["fp"] = fingerprint(w, sum(1 for x in ws_nodes if x["set"] == w["set"]))
     if start:
         start["fp"] = fingerprint(start)
-    expected = ["start"] * (start is not None) + ["node"] * len(nodes) + ["asc"] * len(asc)
+    expected = ["start"] * (start is not None) + ["node"] * len(nodes) + ["ws"] * len(ws_nodes) + ["asc"] * len(asc)
     if layout != expected:
         ir["tree"]["layout_raw"] = layout
     present = [k for k in ("name", "author", "link", "description", "ascendancy", "passives", "skills",

@@ -15,5 +15,6 @@
  "phase.act4": "Ato 4",
  "phase.act5_6": "Atos 5-6",
  "phase.post": "Pós-campanha",
- "phase.final": "Final"
+ "phase.final": "Final",
+ "node.order_ws": "<b>{{Weapon set {set} · {order}/{total} · lvl {level}{phase}}}"
 }

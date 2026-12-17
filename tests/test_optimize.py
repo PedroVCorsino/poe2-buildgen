@@ -10,19 +10,39 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from buildgen.data import load_snapshot  # noqa: E402
-from buildgen.optimize.model import Evaluator, Profile, level_for_point, points_at_level  # noqa: E402
+from buildgen.optimize.model import (Evaluator, Profile, level_for_point, points_at_level,  # noqa: E402
+                                     weapon_set_points_at_level)
 from buildgen.optimize.search import build_space, is_connected, optimize, totals_of  # noqa: E402
 from buildgen.optimize.sequence import plan_tree  # noqa: E402
 
 SPEC = json.loads((ROOT / "examples" / "benchmarks" / "cinder-anvil.json").read_text(encoding="utf-8"))
 
 
+class WeaponSetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snap = load_snapshot()
+
+    def test_weapon_set_pass_shares_the_pool(self):
+        spec = json.loads((ROOT / "examples" / "benchmarks" / "cinder-anvil.json").read_text(encoding="utf-8"))
+        spec["weapon_set_allocation"] = {"1": 6, "2": 4}
+        plan = plan_tree(self.snap, spec, alpha=0.6, time_limit=2)
+        self.assertEqual(len(plan.order), 119 - 6)
+        self.assertEqual(len(plan.weapon_sets[1]), 6)
+        self.assertEqual(len(plan.weapon_sets[2]), 4)
+        for nodes in plan.weapon_sets.values():
+            self.assertFalse(set(nodes) & set(plan.order))
+            self.assertFalse({self.snap.nodes[s]["kind"] for s in nodes} & {"keystone", "jewel"})
+
+
 class ScheduleTest(unittest.TestCase):
     def test_points(self):
         self.assertEqual(points_at_level(1), 0)
-        self.assertEqual(points_at_level(96), 119)      # Cinder Anvil: 119 points at level 96
+        self.assertEqual(points_at_level(96), 119)      # 95 level-ups + 24 campaign quest points
         self.assertEqual(level_for_point(119), 96)
         self.assertEqual(level_for_point(11), 10)       # 9 level points + 2 quest points at level 10
+        self.assertEqual(weapon_set_points_at_level(96), 24)   # weapon set nodes cap per set
+        self.assertEqual(weapon_set_points_at_level(10), 2)
 
 
 class OptimizerTest(unittest.TestCase):
@@ -57,6 +77,7 @@ class OptimizerTest(unittest.TestCase):
     def test_plan_orders_connected_and_covers_attributes(self):
         plan = plan_tree(self.snap, SPEC, time_limit=3)
         self.assertEqual(len(plan.order), 119)
+        self.assertEqual(plan.weapon_sets, {})
         allocated = {self.space.start}
         for sid in plan.order:
             self.assertTrue(any(n in allocated for n in self.space.adj[sid]), sid)

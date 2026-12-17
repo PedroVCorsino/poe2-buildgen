@@ -352,13 +352,36 @@ def add_into(total: dict, feats: dict, sign: float = 1.0) -> dict:
 
 
 def points_at_level(level: int, model: dict | None = None) -> int:
-    """Passive points available at a character level (level-ups + quest rewards)."""
+    """Passive points that can be spent on the regular tree at a character level.
+
+    Level-ups (one per level after 1) plus campaign quest points, unless model quest_points.mode is
+    'weapon_set_only'. Weapon set nodes are paid from this same pool: regular + max(set1, set2).
+    """
     m = model or load_model()
+    q = m["quest_points"]
     bonus = 0
-    for lv, b in m["quest_points"]["table"]:
-        if lv <= level:
-            bonus = b
+    if q.get("mode", "regular") == "regular":
+        for lv, b in q["table"]:
+            if lv <= level:
+                bonus = b
     return max(0, level - 1) + bonus
+
+
+def weapon_set_points_at_level(level: int, model: dict | None = None) -> int:
+    """Weapon set passive points available at a character level (campaign rewards)."""
+    m = model or load_model()
+    pts = 0
+    for lv, b in m["weapon_set_points"]["table"]:
+        if lv <= level:
+            pts = b
+    return pts
+
+
+def level_for_weapon_set_point(k: int, model: dict | None = None) -> int:
+    for lv in range(1, 101):
+        if weapon_set_points_at_level(lv, model) >= k:
+            return lv
+    return 100
 
 
 def level_for_point(k: int, model: dict | None = None) -> int:
