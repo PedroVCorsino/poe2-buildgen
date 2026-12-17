@@ -1,0 +1,10 @@
+{
+  "lang": "en",
+  "input": "controller",
+  "banned_mechanics": ["trap", "mine"],
+  "defaults": {
+    "horizon": "full",
+    "respec": "none"
+  },
+  "notes": "Copy to profile/local.json (not committed) and edit. Not read by the CLI yet; agents should read it before asking questions."
+}

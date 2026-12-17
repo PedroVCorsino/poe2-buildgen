@@ -1,0 +1,58 @@
+# `spec.json` — what the optimizer needs
+
+Each workspace has `builds/<slug>/spec.json`. Create it with `new … --spec file.json` or
+`import … --spec file.json`; edit it by hand afterwards. Complete examples: `examples/benchmarks/*.json`.
+
+```jsonc
+{
+  "name": "Cinder Anvil",
+  "class": "Warrior",                 // tree class (python -m buildgen lookup <class> / error lists them)
+  "ascendancy": "Warrior3",           // internal id; node-level ascendancy choice is not optimized yet
+  "lang": "pt-BR",                    // language of texts shown to the user
+  "horizon": {"mode": "full", "to_level": 96},   // "full" (1 → to_level) or "endgame" (final tree only)
+  "respec": {"policy": "none"},       // only "none" is implemented
+  "objective": {"archetype": "balanced", "alpha": null},
+  "constraints": {
+    "banned_mechanics": ["totem"],    // drops passives that mention Totem(s), Trap(s), Mine(s), Minion(s)…
+    "banned_nodes": [],               // stringIds or names
+    "required_nodes": [],             // always taken (e.g. a notable the user insists on)
+    "allow_keystones": []             // keystones are never taken unless listed here
+  },
+  "profile": { … see below … }
+}
+```
+
+## `objective`
+
+| archetype | alpha (damage weight) |
+|---|---|
+| `tank` | 0.25 |
+| `balanced` | 0.5 |
+| `hit_damage` | 0.75 |
+| `dps` | 0.8 |
+| `crit` | 0.75 |
+
+`alpha` overrides the archetype. Score = `alpha·ln(damage proxy) + (1 − alpha)·ln(survival proxy)`
+minus a penalty for missing attributes. Use `optimize <slug> --pareto` to show the user the trade-off
+before choosing.
+
+## `profile` (every value is an assumption — label it I when you explain it)
+
+| Field | Meaning | Example |
+|---|---|---|
+| `weapons` | condition slugs that count as "your weapon" | `["maces", "two_handed_weapons", "two_handed_melee_weapons", "melee_weapons"]` |
+| `kinds` | what the damage is | `["attack", "melee", "area", "slam", "strike", "hit"]` |
+| `types` | damage type split (sums to ~1) | `{"physical": 0.6, "fire": 0.4}` |
+| `tags` | extra words that skill-scoped lines may require ("Empowered Attacks deal…") | `["mace", "empowered"]` |
+| `defense` | `armour`, `evasion`, `energy_shield` (one or more) | `["armour"]` |
+| `base_crit` | weapon/skill base critical chance, % | `5` (maces), `15` (daggers) |
+| `speed_weight` | how much attack/cast speed matters (0 if the main skill ignores speed) | `0.5` |
+| `uptimes` | override how often a condition holds. Keys: `target:<slug>`, `state:<slug>`, `state:<kind>:<what>`, `scope:<slug>`, `event:<slug>`, `per:<slug>` (`per` = stack count) | `{"target:heavy_stunned_enemies": 0.5, "scope:empowered_attacks": 0.25}` |
+| `utility` | damage-equivalent value per 1 point of a stat the model does not know (in % of damage) | `{"stun_buildup": 0.1, "cause_an_aftershock": 0.5}` |
+| `utility_defense` | same, for survival | `{"stun_threshold": 0.05}` |
+| `flag_values` | give a value to a mechanic sentence | `[{"match": "is_lucky", "feature": "dmg_more_log", "value": 0.22}]` |
+| `allies` | actor scopes that help you (`minions`, `companions`) | `[]` |
+| `requirements` | attribute needs over levels: `[[level, value], …]` (gems + weapon + armour) | `{"str": [[1, 23], [28, 52], [96, 157]]}` |
+| `primary_attribute` | where spare attribute points go | `"str"` |
+
+Find stat and condition slugs with `python -m buildgen classify "<line>"` or `classify --node <id>`.

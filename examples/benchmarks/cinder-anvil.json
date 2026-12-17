@@ -1,0 +1,100 @@
+{
+ "name": "Cinder Anvil",
+ "class": "Warrior",
+ "ascendancy": "Warrior3",
+ "lang": "pt-BR",
+ "horizon": {
+  "mode": "full",
+  "to_level": 96
+ },
+ "respec": {
+  "policy": "none"
+ },
+ "objective": {
+  "archetype": "balanced"
+ },
+ "constraints": {
+  "banned_mechanics": [
+   "totem"
+  ],
+  "banned_nodes": [],
+  "required_nodes": [],
+  "allow_keystones": []
+ },
+ "profile": {
+  "weapons": [
+   "maces",
+   "two_handed_weapons",
+   "two_handed_melee_weapons",
+   "melee_weapons"
+  ],
+  "kinds": [
+   "attack",
+   "melee",
+   "area",
+   "slam",
+   "strike",
+   "hit"
+  ],
+  "types": {
+   "physical": 0.6,
+   "fire": 0.4
+  },
+  "tags": [
+   "mace",
+   "empowered"
+  ],
+  "defense": [
+   "armour"
+  ],
+  "base_crit": 5,
+  "uptimes": {
+   "target:heavy_stunned_enemies": 0.5,
+   "state:consumed:endurance": 0.6,
+   "scope:empowered_attacks": 0.25
+  },
+  "utility": {
+   "stun_buildup": 0.1,
+   "cause_an_aftershock": 0.5,
+   "armour_break": 0.05,
+   "effect_of_fully_broken_armour": 0.1
+  },
+  "requirements": {
+   "str": [
+    [
+     1,
+     23
+    ],
+    [
+     28,
+     52
+    ],
+    [
+     44,
+     74
+    ],
+    [
+     52,
+     92
+    ],
+    [
+     63,
+     108
+    ],
+    [
+     80,
+     136
+    ],
+    [
+     96,
+     157
+    ]
+   ]
+  },
+  "primary_attribute": "str",
+  "speed_weight": 0.5
+ },
+ "benchmark": {
+  "manual": "examples/cinder-anvil/Cinder Anvil - Completo.build"
+ }
+}

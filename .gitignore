@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+builds/
+dist/
+data/cache/
+profile/local.json
+.stages.json

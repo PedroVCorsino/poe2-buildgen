@@ -1,0 +1,714 @@
+{
+ "_doc": "Vocabulary for buildgen.stats.classify. Templates are tried in order on each mod line (after an optional scope prefix is removed). Named groups: n (number), n2, subj (subject phrase, resolved with 'subjects' / damage parsing / conditions), and template-specific groups copied into the mod. Edit with care: run `python -m buildgen coverage` and the tests after every change.",
+ "scopes": [
+  {
+   "re": "^(?P<scope>Allies in your Presence|Minions|Body Armour grants|Totems) (?=[Rr]egenerate )",
+   "kind": "actor"
+  },
+  {
+   "re": "^(?P<scope>Minions Revive) ",
+   "kind": "actor"
+  },
+  {
+   "re": "^(?P<scope>Minions|Companions|Totems|Shades|Offerings|Allies in your Presence|Your Minions) (?:deal|have|gain|Revive|take)\\s+",
+   "kind": "actor"
+  },
+  {
+   "re": "^(?P<scope>Spells Cast by Totems|Attacks used by Totems) have ",
+   "kind": "actor"
+  },
+  {
+   "re": "^(?P<scope>Hits against you|Enemies [A-Za-z ]+ by you|Enemies you [A-Za-z]+|Debuffs (?:you inflict|on you)|Curses you inflict) (?:have|deal|take|expire)\\s+",
+   "kind": "other"
+  },
+  {
+   "re": "^(?P<scope>(?:[A-Z][A-Za-z\\-']*|of|which create|used by) ?(?:[A-Za-z\\-']+ ){0,3}?(?:Skills|skills|Attacks|Spells|Buffs also|Buffs|Body Armour|Flasks|Parry|Warcries|Projectiles|Remnants|Banners?|Marks?|Curses|Auras|Heralds|Detonators)) (?:have|has|deal|gain|grant|grants|also grant|can)\\s+",
+   "kind": "skill"
+  },
+  {
+   "re": "^(?P<scope>[A-Z][A-Za-z\\-' ]{2,60}?) (?:have|has|deal|deals|gain|gains|grant|grants|also grant|cause|causes|expire|expires) (?=[+\\-]?\\d)",
+   "kind": "generic"
+  }
+ ],
+ "templates": [
+  {
+   "id": "chance_for_skills",
+   "re": "^(?P<n>[\\d.]+)% (?P<surpassing>Surpassing )?[Cc]hance for (?P<tagx>(?:[A-Za-z]+ ){0,3}Skills)(?: you use yourself)? to (?P<subj>.+)$",
+   "op": "chance"
+  },
+  {
+   "id": "flask_charges_used",
+   "re": "^(?P<n>[\\d.]+)% (?P<dir>increased|reduced) (?P<subj>Flask Charges used(?: from [A-Za-z]+ Flasks)?)$",
+   "op": "inc",
+   "neg": {
+    "dir": "reduced"
+   }
+  },
+  {
+   "id": "inc",
+   "re": "^(?P<n>[\\d.]+)% (?P<dir>increased|reduced) (?P<subj>.+)$",
+   "op": "inc",
+   "neg": {
+    "dir": "reduced"
+   }
+  },
+  {
+   "id": "more",
+   "re": "^(?P<n>[\\d.]+)% (?P<dir>more|less) (?P<subj>.+)$",
+   "op": "more",
+   "neg": {
+    "dir": "less"
+   }
+  },
+  {
+   "id": "armour_applies",
+   "re": "^\\+(?P<n>[\\d.]+)% of Armour also applies to (?P<subj>.+)$",
+   "op": "armour_applies"
+  },
+  {
+   "id": "flat",
+   "re": "^(?P<sign>[+-])(?P<n>[\\d.]+)(?P<pct>%)? to (?P<subj>.+)$",
+   "op": "flat",
+   "neg": {
+    "sign": "-"
+   }
+  },
+  {
+   "id": "flat_metres",
+   "re": "^(?P<sign>[+-])(?P<n>[\\d.]+) metres? to (?P<subj>.+)$",
+   "op": "flat",
+   "neg": {
+    "sign": "-"
+   }
+  },
+  {
+   "id": "extra_as",
+   "re": "^(?:Gain |gain )?(?P<n>[\\d.]+)% (?:of )?(?P<from>(?:[A-Za-z]+ )?)(?:Damage|damage) as (?:Extra|extra) (?P<to>[A-Za-z]+) (?:Damage|damage)(?P<cond>.*)$",
+   "op": "extra_as"
+  },
+  {
+   "id": "extra_as2",
+   "re": "^Gain (?P<n>[\\d.]+)% of (?P<from>[A-Za-z ]+?) (?:Damage|damage) as (?:Extra|extra) (?P<to>[A-Za-z]+) (?:Damage|damage)(?P<cond>.*)$",
+   "op": "extra_as"
+  },
+  {
+   "id": "pen",
+   "re": "^(?P<subj>(?:[A-Za-z]+ )*Damage) Penetrates (?P<n>[\\d.]+)% (?:of Enemy )?(?P<el>[A-Za-z ]+?) Resistances?(?P<cond>.*)$",
+   "op": "penetration"
+  },
+  {
+   "id": "regen_over",
+   "re": "^[Rr]egenerate (?P<n>[\\d.]+)% of (?:your )?[Mm]aximum (?P<pool>Life|Mana|Energy Shield) over (?P<n2x>[\\d.]+) seconds?(?P<cond>.*)$",
+   "op": "regen_burst"
+  },
+  {
+   "id": "regen",
+   "re": "^[Rr]egenerate (?P<n>[\\d.]+)% of (?:your )?[Mm]aximum (?P<pool>Life|Mana|Energy Shield) per second(?P<cond>.*)$",
+   "op": "regen_pct"
+  },
+  {
+   "id": "recoup",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) (?:taken )?Recouped as (?P<pool>Life|Mana|Energy Shield)(?P<cond>.*)$",
+   "op": "recoup"
+  },
+  {
+   "id": "taken_from",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) (?:is )?taken from (?P<pool>.+?) before (?P<before>Life|you)(?P<cond>.*)$",
+   "op": "taken_from"
+  },
+  {
+   "id": "converted",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) Converted to (?P<to>.+)$",
+   "op": "convert"
+  },
+  {
+   "id": "chance",
+   "re": "^(?P<n>[\\d.]+)% (?P<surpassing>Surpassing )?(?:[Cc]hance) (?:to |for |that )?(?P<subj>.+)$",
+   "op": "chance"
+  },
+  {
+   "id": "chance2",
+   "re": "^\\+(?P<n>[\\d.]+)% (?P<surpassing>Surpassing )?chance to (?P<subj>.+)$",
+   "op": "chance"
+  },
+  {
+   "id": "faster",
+   "re": "^(?P<n>[\\d.]+)% (?P<dir>faster|slower) (?P<subj>.+)$",
+   "op": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "deals_faster",
+   "re": "^(?P<subj>.+?) (?:deals?|deal) [Dd]amage (?P<n>[\\d.]+)% (?P<dir>faster|slower)$",
+   "op": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "expire_faster",
+   "re": "^(?P<subj>.+?) (?:expires?|expire) (?P<n>[\\d.]+)% (?P<dir>faster|slower)$",
+   "op": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "leech_speed",
+   "re": "^Leech (?P<subj>Life|Mana) (?P<n>[\\d.]+)% (?P<dir>faster|slower)$",
+   "op": "leech_speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "rating_from",
+   "re": "^Gain (?P<subj>[A-Za-z ]+?) (?:Rating )?equal to (?P<n>[\\d.]+)% of (?P<src>.+)$",
+   "op": "gain_from"
+  },
+  {
+   "id": "add_to_threshold",
+   "re": "^Add (?P<n>[\\d.]+)% of maximum (?P<pool>Life|Mana|Energy Shield) to your (?P<subj>.+)$",
+   "op": "add_to"
+  },
+  {
+   "id": "recover",
+   "re": "^Recover (?P<n>[\\d.]+)% of (?:maximum |missing )?(?P<subj>Life|Mana|Energy Shield)(?P<cond>.*)$",
+   "op": "recover"
+  },
+  {
+   "id": "gain_n",
+   "re": "^Gain (?P<n>[\\d.]+) (?P<subj>[A-Za-z ]+?)(?P<cond> (?:on|when|per|for each|every|if|while) .+)$",
+   "op": "gain_on"
+  },
+  {
+   "id": "gain_n2",
+   "re": "^(?P<subj>[A-Za-z ]+?) gain (?P<n>[\\d.]+) (?:charges?|Charges?) per (?P<per>[Ss]econd)$",
+   "op": "gain_on"
+  },
+  {
+   "id": "break_armour",
+   "re": "^(?P<pre>(?:[A-Za-z]+ )*?)Break (?P<n>[\\d.]+)% (?P<dir>increased|reduced) (?P<subj>Armour)(?P<cond>.*)$",
+   "op": "inc",
+   "stat": "armour_break",
+   "neg": {
+    "dir": "reduced"
+   }
+  },
+  {
+   "id": "remnant_range",
+   "re": "^(?P<subj>Remnants) can be collected from (?P<n>[\\d.]+)% further away$",
+   "op": "inc",
+   "stat": "remnant_collection_range"
+  },
+  {
+   "id": "rage_loss",
+   "re": "^Inherent (?:loss of Rage|Rage loss) (?:is (?P<n>[\\d.]+)% (?P<dir>slower|faster)|starts (?P<n2>[\\d.]+) seconds? later)$",
+   "op": "rage_loss"
+  },
+  {
+   "id": "speed_bare",
+   "re": "^(?P<n>[\\d.]+)% (?P<dir>faster|slower)$",
+   "op": "speed",
+   "stat": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "added_damage",
+   "re": "^Adds (?P<n>[\\d.]+) to (?P<n2>[\\d.]+) (?P<el>[A-Za-z]+) [Dd]amage(?: to (?P<subj>Attacks|Spells))?(?P<cond>.*)$",
+   "op": "added_damage"
+  },
+  {
+   "id": "you_can_apply",
+   "re": "^You can (?:apply|have|equip up to) (?P<sign>\\+)?(?P<n>[\\d.]+) (?P<subj>.+?)(?: on targets)?$",
+   "op": "flat"
+  },
+  {
+   "id": "additional",
+   "re": "^(?P<n>[\\d.]+)% additional (?P<subj>.+)$",
+   "op": "flat",
+   "pct": true
+  },
+  {
+   "id": "regen_flat",
+   "re": "^Regenerate (?P<n>[\\d.]+) (?P<subj>[A-Za-z ]+?) per second(?P<cond>.*)$",
+   "op": "regen_flat"
+  },
+  {
+   "id": "recover_flat",
+   "re": "^Recover (?P<n>[\\d.]+) (?P<subj>Life|Mana|Energy Shield)(?P<cond>.*)$",
+   "op": "recover_flat"
+  },
+  {
+   "id": "flasks_gain",
+   "re": "^(?P<subj>Life|Mana) Flasks gain (?P<n>[\\d.]+) charges per Second$",
+   "op": "flask_charges_per_second"
+  },
+  {
+   "id": "chance_a",
+   "re": "^(?P<scope_x>[A-Za-z ]+?) (?:have|has) a (?P<n>[\\d.]+)% chance to (?P<subj>.+)$",
+   "op": "chance"
+  },
+  {
+   "id": "defend_with",
+   "re": "^Defend with (?P<n>[\\d.]+)% of Armour(?P<cond>.*)$",
+   "op": "defend_with_armour"
+  },
+  {
+   "id": "rating_as_extra",
+   "re": "^Gain (?P<n>[\\d.]+)% of (?P<src>.+?) as extra (?P<subj>.+)$",
+   "op": "gain_from"
+  },
+  {
+   "id": "take_pct",
+   "re": "^You take (?P<n>[\\d.]+)% of (?P<subj>.+)$",
+   "op": "take_pct"
+  },
+  {
+   "id": "max_is",
+   "re": "^Maximum (?P<subj>.+?) is (?P<n>[\\d.]+)%$",
+   "op": "set_max"
+  },
+  {
+   "id": "per_attr",
+   "re": "^\\+(?P<n>[\\d.]+) (?P<subj>Life|Mana|Energy Shield|Accuracy|Evasion|Armour) per (?P<n2>[\\d.]+) (?P<per>Strength|Dexterity|Intelligence)$",
+   "op": "flat_per"
+  },
+  {
+   "id": "lose_pct",
+   "re": "^Lose (?P<n>[\\d.]+)% of maximum (?P<subj>.+?) when (?P<x>.+)$",
+   "op": "lose_pct"
+  },
+  {
+   "id": "gain_bare",
+   "re": "^Gain (?P<n>[\\d.]+) (?P<subj>[A-Za-z' ]+?)$",
+   "op": "gain_on"
+  },
+  {
+   "id": "modifiers_grant",
+   "re": "^Modifiers to (?P<subj>.+?) also grant (?P<x>.+?) at (?P<n>[\\d.]+)% of their value$",
+   "op": "also_grant"
+  },
+  {
+   "id": "buildup_empties",
+   "re": "^Your (?P<subj>.+?) empties (?P<n>[\\d.]+)% (?P<dir>faster|slower)(?P<cond>.*)$",
+   "op": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "skills_lose",
+   "re": "^Skills lose (?P<subj>.+?) (?P<n>[\\d.]+)% (?P<dir>faster|slower)$",
+   "op": "speed",
+   "neg": {
+    "dir": "slower"
+   }
+  },
+  {
+   "id": "taken_as",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) taken as (?P<subj>.+?)(?: Damage)?$",
+   "op": "taken_as"
+  },
+  {
+   "id": "prevent",
+   "re": "^Prevent \\+(?P<n>[\\d.]+)% of Damage from (?P<subj>.+)$",
+   "op": "prevent"
+  },
+  {
+   "id": "flat_bare",
+   "re": "^(?P<sign>[+-])(?P<n>[\\d.]+)(?P<pct>%)? (?P<subj>[A-Za-z ]+?)(?P<cond> (?:if|while|when|for|on) .+)?$",
+   "op": "flat",
+   "neg": {
+    "sign": "-"
+   }
+  },
+  {
+   "id": "gain_buff",
+   "re": "^Gain (?P<subj>[A-Z][A-Za-z' ]+?) for (?P<n>[\\d.]+) seconds?(?P<cond>.*)$",
+   "op": "gain_buff"
+  },
+  {
+   "id": "inflict_for",
+   "re": "^(?P<who>.+?) are (?P<subj>[A-Z][a-z]+) for (?P<n>[\\d.]+) seconds?(?P<cond>.*)$",
+   "op": "inflict_duration"
+  },
+  {
+   "id": "bypass",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) bypasses (?P<subj>.+)$",
+   "op": "bypass"
+  },
+  {
+   "id": "leeched_as",
+   "re": "^(?P<n>[\\d.]+)% of (?P<what>.+?) Leeched as (?P<subj>Life|Mana|Energy Shield)$",
+   "op": "leech"
+  }
+ ],
+ "subjects": {
+  "armour": "armour",
+  "evasion rating": "evasion",
+  "evasion": "evasion",
+  "maximum energy shield": "energy_shield",
+  "energy shield": "energy_shield",
+  "maximum life": "life",
+  "maximum mana": "mana",
+  "life": "life",
+  "mana": "mana",
+  "armour and evasion rating": [
+   "armour",
+   "evasion"
+  ],
+  "armour and evasion": [
+   "armour",
+   "evasion"
+  ],
+  "armour and energy shield": [
+   "armour",
+   "energy_shield"
+  ],
+  "evasion rating and energy shield": [
+   "evasion",
+   "energy_shield"
+  ],
+  "armour, evasion and energy shield": [
+   "armour",
+   "evasion",
+   "energy_shield"
+  ],
+  "attack speed": "attack_speed",
+  "cast speed": "cast_speed",
+  "skill speed": "skill_speed",
+  "movement speed": "movement_speed",
+  "attack and cast speed": [
+   "attack_speed",
+   "cast_speed"
+  ],
+  "warcry speed": "warcry_speed",
+  "totem placement speed": "totem_placement_speed",
+  "critical hit chance": "crit_chance",
+  "critical damage bonus": "crit_damage",
+  "critical spell damage bonus": {
+   "stat": "crit_damage",
+   "tags": [
+    "spell"
+   ]
+  },
+  "accuracy rating": "accuracy",
+  "area of effect": "aoe",
+  "skill effect duration": "duration",
+  "duration": "duration",
+  "cooldown recovery rate": "cooldown_recovery",
+  "stun buildup": "stun_buildup",
+  "stun threshold": "stun_threshold",
+  "block chance": "block_chance",
+  "mana regeneration rate": "mana_regen",
+  "life regeneration rate": "life_regen",
+  "strength": "str",
+  "dexterity": "dex",
+  "intelligence": "int",
+  "any attribute": "attr_any",
+  "all attributes": [
+   "str",
+   "dex",
+   "int"
+  ],
+  "strength and dexterity": [
+   "str",
+   "dex"
+  ],
+  "strength and intelligence": [
+   "str",
+   "int"
+  ],
+  "dexterity and intelligence": [
+   "dex",
+   "int"
+  ],
+  "fire resistance": "res_fire",
+  "cold resistance": "res_cold",
+  "lightning resistance": "res_lightning",
+  "chaos resistance": "res_chaos",
+  "all elemental resistances": [
+   "res_fire",
+   "res_cold",
+   "res_lightning"
+  ],
+  "maximum fire resistance": "max_res_fire",
+  "maximum cold resistance": "max_res_cold",
+  "maximum lightning resistance": "max_res_lightning",
+  "maximum chaos resistance": "max_res_chaos",
+  "all maximum elemental resistances": [
+   "max_res_fire",
+   "max_res_cold",
+   "max_res_lightning"
+  ],
+  "maximum elemental resistances": [
+   "max_res_fire",
+   "max_res_cold",
+   "max_res_lightning"
+  ],
+  "all maximum resistances": [
+   "max_res_fire",
+   "max_res_cold",
+   "max_res_lightning",
+   "max_res_chaos"
+  ],
+  "life and mana recovery from flasks": [
+   "life_flask_recovery",
+   "mana_flask_recovery"
+  ],
+  "life recovery from flasks": "life_flask_recovery",
+  "mana recovery from flasks": "mana_flask_recovery",
+  "endurance, frenzy and power charge duration": [
+   "endurance_charge_duration",
+   "frenzy_charge_duration",
+   "power_charge_duration"
+  ],
+  "spirit": "spirit",
+  "maximum rage": "max_rage",
+  "presence area of effect": "presence_aoe"
+ },
+ "damage_words": {
+  "physical": "physical",
+  "fire": "fire",
+  "cold": "cold",
+  "lightning": "lightning",
+  "chaos": "chaos",
+  "elemental": "elemental",
+  "attack": "attack",
+  "spell": "spell",
+  "melee": "melee",
+  "projectile": "projectile",
+  "area": "area",
+  "minion": "minion",
+  "totem": "totem",
+  "thorns": "thorns",
+  "hazard": "hazard",
+  "grenade": "grenade",
+  "ballista": "ballista",
+  "trap": "trap",
+  "herald": "herald",
+  "storm": "storm",
+  "plant": "plant",
+  "bleeding": "bleeding",
+  "poison": "poison",
+  "ignite": "ignite",
+  "unarmed": "unarmed",
+  "companion": "companion",
+  "slam": "slam",
+  "strike": "strike"
+ },
+ "weapons": [
+  "Two Handed Weapons",
+  "One Handed Weapons",
+  "Two Handed Melee Weapons",
+  "One Handed Melee Weapons",
+  "Melee Weapons",
+  "Maces",
+  "Swords",
+  "Axes",
+  "Daggers",
+  "Claws",
+  "Bows",
+  "Crossbows",
+  "Spears",
+  "Quarterstaves",
+  "Flails",
+  "Sceptres",
+  "Wands",
+  "Staves",
+  "Talismans",
+  "Shields",
+  "a Shield",
+  "Spears"
+ ],
+ "conditions": [
+  {
+   "re": " while (?:wielding|holding|using) (?P<w>.+)$",
+   "key": "weapon_state"
+  },
+  {
+   "re": " while Dual Wielding$",
+   "key": "state",
+   "value": "dual_wielding"
+  },
+  {
+   "re": " while (?P<x>.+)$",
+   "key": "state"
+  },
+  {
+   "re": " if (?P<x>.+)$",
+   "key": "state"
+  },
+  {
+   "re": " when (?P<x>.+)$",
+   "key": "event"
+  },
+  {
+   "re": " during (?P<x>.+)$",
+   "key": "state"
+  },
+  {
+   "re": " Recently$",
+   "key": "recently"
+  },
+  {
+   "re": " (?:of|for|with) Skills used by (?P<x>[A-Za-z ]+)$",
+   "key": "tag"
+  },
+  {
+   "re": " with (?P<w>WEAPONS)$",
+   "key": "weapon"
+  },
+  {
+   "re": " with Hits against (?P<x>.+)$",
+   "key": "target",
+   "hit": true
+  },
+  {
+   "re": " against (?P<x>.+)$",
+   "key": "target"
+  },
+  {
+   "re": " (?:on|upon) (?P<x>(?:[A-Z][A-Za-z]+ ){0,3}(?:Hit|Kill|Killing Blow|Block|Stun|Heavy Stun|Parry|Critical Hit)s?)$",
+   "key": "event"
+  },
+  {
+   "re": " for each (?P<x>.+)$",
+   "key": "per"
+  },
+  {
+   "re": " per (?P<x>.+)$",
+   "key": "per"
+  },
+  {
+   "re": " from (?P<x>Equipped [A-Za-z ]+)$",
+   "key": "source"
+  },
+  {
+   "re": " from (?P<x>.+?) (?:Rating )?on Equipped (?P<y>.+)$",
+   "key": "source"
+  },
+  {
+   "re": " (?:with|for|of|from) (?P<x>(?:(?!(?:with|for|of|from|against|while|if) )[A-Za-z\\-]+ ){0,4}(?:Skills|Attacks|Spells|Hits|Critical Hits|Damage|Warcries|Shades|Projectiles|Minions|Totems))(?P<y> that [a-z].+)?$",
+   "key": "tag"
+  },
+  {
+   "re": " for (?P<x>throwing Traps|Attacks|Spells)$",
+   "key": "tag"
+  },
+  {
+   "re": " (?:on|to) (?P<x>you|Enemies|Allies)$",
+   "key": "target"
+  },
+  {
+   "re": " you (?P<x>inflict|create|use)$",
+   "key": "noise"
+  },
+  {
+   "re": " in your Presence$",
+   "key": "state",
+   "value": "in_presence"
+  },
+  {
+   "re": " on (?P<x>targets?.*|Low Life|Full Life|Low Mana)$",
+   "key": "state"
+  }
+ ],
+ "condition_words": [
+  "while",
+  "if",
+  "when",
+  "against",
+  "during",
+  "for each",
+  "per",
+  "with",
+  "on",
+  "upon",
+  "you",
+  "for"
+ ],
+ "state_patterns": [
+  {
+   "re": "^(?:you(?:'ve| have) )?consumed an? (?P<x>.+?)(?: Charge)? (?:in the past (?P<n>\\d+|eight) seconds|Recently)$",
+   "key": "consumed"
+  },
+  {
+   "re": "^you(?:'ve| have) used an? (?P<x>.+?) (?:in the past (?P<n>\\d+|eight) seconds|Recently)$",
+   "key": "used"
+  },
+  {
+   "re": "^you(?:'ve| have) (?P<x>.+?) in the past (?P<n>\\d+|eight) seconds$",
+   "key": "recently"
+  },
+  {
+   "re": "^you(?:'ve| have) (?:successfully )?(?P<x>.+?) Recently$",
+   "key": "recently"
+  },
+  {
+   "re": "^you haven't (?:been )?(?P<x>.+?) Recently$",
+   "key": "not_recently"
+  },
+  {
+   "re": "^(?:not )?on (?P<x>Low|Full) (?P<y>Life|Mana|Energy Shield)$",
+   "key": "pool_state"
+  },
+  {
+   "re": "^(?:you have )?(?P<x>Arcane Surge|Onslaught|Fortify|a Totem|Energy Shield|no Life Flask uses left|an Ally in your Presence|Rage|a Companion)$",
+   "key": "has"
+  },
+  {
+   "re": "^(?:in )?(?P<x>Stealth|Blocking|Leeching(?: Life| Mana)?|Sprinting|Channelling|Parrying|Shapeshifted|moving|stationary|Surrounded|Bleeding|Dual Wielding|Readied)$",
+   "key": "state_known"
+  },
+  {
+   "re": "^(?:an? )?(?P<x>.+?) is in your Presence$",
+   "key": "in_presence"
+  },
+  {
+   "re": "^(?:targets|enemies|Enemies) (?:within|further than) (?P<n>\\d+) ?(?:m|metres)(?: away)?$",
+   "key": "distance"
+  },
+  {
+   "re": "^(?:Enemies )?(?:that are )?(?:on )?(?P<x>Low Life|Full Life)$",
+   "key": "target_pool"
+  },
+  {
+   "re": "^(?P<x>[A-Z][a-z]+(?:ed|ing)|Rare and Unique|Rare or Unique|Unique|Marked|Cursed) Enemies$",
+   "key": "target_state"
+  },
+  {
+   "re": "^affected by (?:an? )?(?P<x>.+)$",
+   "key": "affected_by"
+  },
+  {
+   "re": "^on (?P<x>[A-Za-z]+) Ground$",
+   "key": "on_ground"
+  },
+  {
+   "re": "^(?:you have )?at least (?P<n>\\d+|two|three) (?P<x>.+?)(?: are in your Presence| Socketed)?$",
+   "key": "at_least"
+  },
+  {
+   "re": "^(?P<x>Ignited|Shocked|Chilled|Frozen|Poisoned|Electrocuted|Stunned|Heavy Stunned|Bleeding|Cursed)$",
+   "key": "self_ailment"
+  },
+  {
+   "re": "^you have an? (?:active )?(?P<x>.+)$",
+   "key": "has"
+  },
+  {
+   "re": "^(?:targets|Enemies|enemies) (?:that are )?(?:not )?(?:affected by |with )?(?P<x>.+)$",
+   "key": "target_state"
+  },
+  {
+   "re": "^(?P<x>[A-Z][a-z]+(?:ed|en)|High Alert) (?:targets|Enemies|enemies)$",
+   "key": "target_state"
+  }
+ ]
+}

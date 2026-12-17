@@ -1,0 +1,107 @@
+[
+ {
+  "pob": "Amulet",
+  "inventory_id": "Amulet1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Belt",
+  "inventory_id": "Belt1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Body Armour",
+  "inventory_id": "BodyArmour1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Boots",
+  "inventory_id": "Boots1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Flask 1",
+  "inventory_id": "Flask1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Flask 2",
+  "inventory_id": "Flask1",
+  "slot_x": 1
+ },
+ {
+  "pob": "Charm 1",
+  "inventory_id": "Flask1",
+  "slot_x": 2
+ },
+ {
+  "pob": "Charm 2",
+  "inventory_id": "Flask1",
+  "slot_x": 3
+ },
+ {
+  "pob": "Charm 3",
+  "inventory_id": "Flask1",
+  "slot_x": 4
+ },
+ {
+  "pob": "Gloves",
+  "inventory_id": "Gloves1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Helmet",
+  "inventory_id": "Helm1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 2",
+  "inventory_id": "Offhand1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 2 Swap",
+  "inventory_id": "Offhand2",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 2 Set 3",
+  "inventory_id": "Offhand3",
+  "slot_x": 0
+ },
+ {
+  "pob": "Ring 1",
+  "inventory_id": "Ring1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Ring 2",
+  "inventory_id": "Ring2",
+  "slot_x": 0
+ },
+ {
+  "pob": "Ring 3",
+  "inventory_id": "Ring3",
+  "slot_x": 0
+ },
+ {
+  "pob": "Trinket",
+  "inventory_id": "Trinket1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 1",
+  "inventory_id": "Weapon1",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 1 Swap",
+  "inventory_id": "Weapon2",
+  "slot_x": 0
+ },
+ {
+  "pob": "Weapon 1 Set 3",
+  "inventory_id": "Weapon3",
+  "slot_x": 0
+ }
+]

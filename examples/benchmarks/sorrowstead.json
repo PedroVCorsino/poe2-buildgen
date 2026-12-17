@@ -1,0 +1,24 @@
+{
+ "name": "Sorrowstead",
+ "class": "Shadow",
+ "ascendancy": "Shadow1",
+ "lang": "pt-BR",
+ "horizon": {"mode": "full", "to_level": 95},
+ "respec": {"policy": "none"},
+ "objective": {"archetype": "balanced"},
+ "constraints": {"banned_mechanics": ["trap", "mine"], "banned_nodes": [], "required_nodes": [], "allow_keystones": []},
+ "profile": {
+  "weapons": ["daggers", "one_handed_weapons", "one_handed_melee_weapons", "melee_weapons"],
+  "kinds": ["attack", "melee", "strike", "area", "hit"],
+  "types": {"physical": 0.8, "lightning": 0.2},
+  "tags": ["dagger", "ambush", "ambushing", "impale", "darkness", "stealth", "mark"],
+  "defense": ["evasion"],
+  "base_crit": 15,
+  "uptimes": {"state:dual_wielding": 1.0, "state:stealth": 0.4},
+  "utility": {"impale_magnitude": 0.3, "extract_an_additional_impale": 0.3, "maximum_impales": 2.0},
+  "requirements": {"dex": [[10, 17], [16, 28], [28, 43], [33, 54], [41, 59], [45, 72], [52, 82], [58, 92], [62, 98], [70, 121]],
+                   "int": [[10, 13], [16, 17], [22, 24], [28, 28], [33, 32], [41, 41], [52, 51], [58, 57], [70, 64], [77, 78], [90, 86]]},
+  "primary_attribute": "dex"
+ },
+ "benchmark": {"manual": "corpus/imported_ok/Sorrowstead - Completo.build"}
+}

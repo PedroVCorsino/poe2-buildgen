@@ -1,0 +1,1470 @@
+{
+  "name": "Ve se joga ate o fim Pedro (Completo)",
+  "ascendancy": "Warrior3",
+  "description": "Warrior Smith of Kitava, espada 2H, físico, armour puro. Leveling: Charged Slash + Earthrend, Blade Plunge, boss com Bloodied Blade. Final: Cyclone (clear), Worldcutter (boss). Escudo de Strength no set 2 (Raise Shield) opcional. Ascendancy: Masterwork (Leather Bindings, Tantalum, Engraving, Flowing Metal), Living Weapon, Coal Stoker. Sem respec do lvl 1 ao endgame.",
+  "passives": [
+    {
+      "id": "marauder594",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Início do Warrior}"
+    },
+    {
+      "id": "melee17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 1/119} · lvl 2 · Ato 1"
+    },
+    {
+      "id": "strength3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 2/119} · lvl 3 · Ato 1 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "melee18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 3/119} · lvl 4 · Ato 1"
+    },
+    {
+      "id": "stun4_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 4/119} · lvl 5 · Ato 1"
+    },
+    {
+      "id": "stun5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 5/119} · lvl 6 · Ato 1"
+    },
+    {
+      "id": "marauder_brute_notable1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 6/119} · lvl 7 · Ato 1"
+    },
+    {
+      "id": "melee54",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 7/119} · lvl 8 · Ato 1"
+    },
+    {
+      "id": "melee55",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 8/119} · lvl 9 · Ato 1"
+    },
+    {
+      "id": "strength17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 9/119} · lvl 10 · Ato 1 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 10/119} · lvl 10 · Ato 1 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength19",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 11/119} · lvl 10 · Ato 1 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength58",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 12/119} · lvl 11 · Ato 1 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "life_costs3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 13/119} · lvl 12 · Ato 1"
+    },
+    {
+      "id": "life_costs2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 14/119} · lvl 12 · Ato 1"
+    },
+    {
+      "id": "life_costs1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 15/119} · lvl 12 · Ato 1"
+    },
+    {
+      "id": "reduced_attack_cost4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 16/119} · lvl 13 · Ato 2 — Price of Freedom: resolve a mana do Cyclone sem o Perpetual Motion."
+    },
+    {
+      "id": "armour5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 17/119} · lvl 14 · Ato 2"
+    },
+    {
+      "id": "armour35",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 18/119} · lvl 15 · Ato 2 — Body armour é Normal (branca) por causa do Smith's Masterwork: os 80% valem sobre a base."
+    },
+    {
+      "id": "armour14",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 19/119} · lvl 16 · Ato 2"
+    },
+    {
+      "id": "marauder_brute_notable2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 20/119} · lvl 17 · Ato 2"
+    },
+    {
+      "id": "strength24_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 21/119} · lvl 18 · Ato 2 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength27",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 22/119} · lvl 19 · Ato 2 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength86",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 23/119} · lvl 20 · Ato 2 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength31",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 24/119} · lvl 21 · Ato 2 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength32",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 25/119} · lvl 22 · Ato 2 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "duelist_mercenary_notable1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 26/119} · lvl 23 · Ato 2"
+    },
+    {
+      "id": "life_regeneration24",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 27/119} · lvl 24 · Ato 2"
+    },
+    {
+      "id": "life_regeneration17_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 28/119} · lvl 25 · Ato 2"
+    },
+    {
+      "id": "area_attacks22",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 29/119} · lvl 25 · Ato 2"
+    },
+    {
+      "id": "area_attacks28",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 30/119} · lvl 25 · Ato 2"
+    },
+    {
+      "id": "strength21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 31/119} · lvl 26 · Ato 2 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "two_handed1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 32/119} · lvl 27 · Ato 2"
+    },
+    {
+      "id": "two_handed2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 33/119} · lvl 28 · Ato 2"
+    },
+    {
+      "id": "two_handed3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 34/119} · lvl 28 · Ato 2"
+    },
+    {
+      "id": "two_handed4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 35/119} · lvl 28 · Ato 2"
+    },
+    {
+      "id": "two_handed8",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 36/119} · lvl 29 · Ato 3"
+    },
+    {
+      "id": "life_regeneration25",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 37/119} · lvl 30 · Ato 3"
+    },
+    {
+      "id": "strength36",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 38/119} · lvl 31 · Ato 3 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "two_handed7",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 39/119} · lvl 32 · Ato 3"
+    },
+    {
+      "id": "two_handed5_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 40/119} · lvl 33 · Ato 3"
+    },
+    {
+      "id": "two_handed6",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 41/119} · lvl 34 · Ato 3"
+    },
+    {
+      "id": "two_handed20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 42/119} · lvl 34 · Ato 3"
+    },
+    {
+      "id": "two_handed17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 43/119} · lvl 34 · Ato 3"
+    },
+    {
+      "id": "two_handed18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 44/119} · lvl 35 · Ato 3"
+    },
+    {
+      "id": "strength15",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 45/119} · lvl 36 · Ato 3 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "attributes32",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 46/119} · lvl 37 · Ato 3 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes48",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 47/119} · lvl 38 · Ato 3 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength68",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 48/119} · lvl 39 · Ato 3 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "slow_attacks2_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 49/119} · lvl 40 · Ato 3"
+    },
+    {
+      "id": "slow_attacks3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 50/119} · lvl 41 · Ato 3"
+    },
+    {
+      "id": "slow_attacks5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 51/119} · lvl 42 · Ato 3"
+    },
+    {
+      "id": "slow_attacks10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 52/119} · lvl 43 · Ato 3"
+    },
+    {
+      "id": "strength37",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 53/119} · lvl 44 · Ato 3 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "attributes30_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 54/119} · lvl 44 · Ato 3 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity13",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 55/119} · lvl 44 · Ato 3 — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attack23_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 56/119} · lvl 45 · Ato 4"
+    },
+    {
+      "id": "attack26",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 57/119} · lvl 46 · Ato 4"
+    },
+    {
+      "id": "attack30",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 58/119} · lvl 47 · Ato 4"
+    },
+    {
+      "id": "attack29",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 59/119} · lvl 48 · Ato 4 — Só depois do Living Weapon (Manifest Weapon = aliado? testar). Plano B no guia."
+    },
+    {
+      "id": "dexterity30_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 60/119} · lvl 49 · Ato 4 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "attack31",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 61/119} · lvl 50 · Ato 4"
+    },
+    {
+      "id": "attack32_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 62/119} · lvl 51 · Ato 4"
+    },
+    {
+      "id": "attack33_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 63/119} · lvl 51 · Ato 4"
+    },
+    {
+      "id": "dexterity69",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 64/119} · lvl 51 · Ato 4 — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "melee23_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 65/119} · lvl 51 · Ato 4"
+    },
+    {
+      "id": "melee24_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 66/119} · lvl 51 · Ato 4"
+    },
+    {
+      "id": "melee37_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 67/119} · lvl 52 · Ato 4"
+    },
+    {
+      "id": "armour18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 68/119} · lvl 53 · Atos 5-6"
+    },
+    {
+      "id": "armour10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 69/119} · lvl 54 · Atos 5-6"
+    },
+    {
+      "id": "armour11",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 70/119} · lvl 55 · Atos 5-6"
+    },
+    {
+      "id": "armour12",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 71/119} · lvl 56 · Atos 5-6"
+    },
+    {
+      "id": "melee21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 72/119} · lvl 57 · Atos 5-6"
+    },
+    {
+      "id": "two_handed13",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 73/119} · lvl 58 · Atos 5-6"
+    },
+    {
+      "id": "melee56",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 74/119} · lvl 59 · Atos 5-6"
+    },
+    {
+      "id": "attack34",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 75/119} · lvl 60 · Atos 5-6"
+    },
+    {
+      "id": "area_attacks24",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 76/119} · lvl 61 · Atos 5-6"
+    },
+    {
+      "id": "slams4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 77/119} · lvl 61 · Atos 5-6"
+    },
+    {
+      "id": "slams1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 78/119} · lvl 61 · Atos 5-6"
+    },
+    {
+      "id": "melee19",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 79/119} · lvl 62 · Atos 5-6"
+    },
+    {
+      "id": "area_attacks25_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 80/119} · lvl 62 · Atos 5-6"
+    },
+    {
+      "id": "melee46",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 81/119} · lvl 62 · Atos 5-6"
+    },
+    {
+      "id": "melee44",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 82/119} · lvl 62 · Atos 5-6"
+    },
+    {
+      "id": "melee25",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 83/119} · lvl 62 · Atos 5-6"
+    },
+    {
+      "id": "armour21_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 84/119} · lvl 63 · Atos 5-6"
+    },
+    {
+      "id": "strength38",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 85/119} · lvl 64 · Pós-campanha — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity70",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 86/119} · lvl 64 · Pós-campanha — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "dexterity66",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 87/119} · lvl 64 · Pós-campanha — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attack7",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 88/119} · lvl 65 · Pós-campanha"
+    },
+    {
+      "id": "attack10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 89/119} · lvl 66 · Pós-campanha"
+    },
+    {
+      "id": "attack11",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 90/119} · lvl 67 · Pós-campanha"
+    },
+    {
+      "id": "strength39_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 91/119} · lvl 68 · Pós-campanha — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "armour_break28",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 92/119} · lvl 69 · Pós-campanha"
+    },
+    {
+      "id": "armour_break29",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 93/119} · lvl 70 · Pós-campanha"
+    },
+    {
+      "id": "armour_break37",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 94/119} · lvl 71 · Pós-campanha"
+    },
+    {
+      "id": "strength40_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 95/119} · lvl 72 · Pós-campanha — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength50",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 96/119} · lvl 73 · Pós-campanha — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "fire56",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 97/119} · lvl 74 · Pós-campanha"
+    },
+    {
+      "id": "fire55",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 98/119} · lvl 75 · Pós-campanha"
+    },
+    {
+      "id": "fire57",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 99/119} · lvl 76 · Pós-campanha"
+    },
+    {
+      "id": "strength79",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 100/119} · lvl 77 · Pós-campanha — <b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attack_speed28",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 101/119} · lvl 78 · Pós-campanha"
+    },
+    {
+      "id": "attack_speed13_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 102/119} · lvl 79 · Pós-campanha"
+    },
+    {
+      "id": "attack_speed4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 103/119} · lvl 80 · Pós-campanha"
+    },
+    {
+      "id": "attack_speed33",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 104/119} · lvl 81 · Final"
+    },
+    {
+      "id": "strength61_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 105/119} · lvl 82 · Final — <b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "melee47",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 106/119} · lvl 83 · Final"
+    },
+    {
+      "id": "melee45_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 107/119} · lvl 84 · Final"
+    },
+    {
+      "id": "melee48_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 108/119} · lvl 85 · Final"
+    },
+    {
+      "id": "attack_speed29",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 109/119} · lvl 86 · Final"
+    },
+    {
+      "id": "melee49",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 110/119} · lvl 87 · Final"
+    },
+    {
+      "id": "armour8",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 111/119} · lvl 88 · Final"
+    },
+    {
+      "id": "armour22",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 112/119} · lvl 89 · Final"
+    },
+    {
+      "id": "armour20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 113/119} · lvl 90 · Final"
+    },
+    {
+      "id": "armour19",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 114/119} · lvl 91 · Final"
+    },
+    {
+      "id": "armour_and_evasion3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 115/119} · lvl 92 · Final"
+    },
+    {
+      "id": "attack_speed1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 116/119} · lvl 93 · Final"
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 117/119} · lvl 94 · Final"
+    },
+    {
+      "id": "attack_speed14",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 118/119} · lvl 95 · Final"
+    },
+    {
+      "id": "area_attacks21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 119/119} · lvl 96 · Final"
+    },
+    {
+      "id": "AscendancyWarrior3Start",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy} · 1º trial (grátis)"
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_0",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy} · 1º trial (grátis) — Smith's Masterwork (grátis): body armour só Normal; +200 de armour por opção."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 1/8} · 1º trial — Leather Bindings: body dá 3% de regen de vida/s."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 2/8} · 1º trial — Tantalum Alloy: body dá +75% de resistência a fogo."
+    },
+    {
+      "id": "AscendancyWarrior3Small2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 3/8} · 2º trial"
+    },
+    {
+      "id": "AscendancyWarrior3Notable2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 4/8} · 2º trial — Living Weapon: Manifest Weapon (cópia da espada). Spirit: testar."
+    },
+    {
+      "id": "AscendancyWarrior3Small4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 5/8} · 3º trial"
+    },
+    {
+      "id": "AscendancyWarrior3Notable4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 6/8} · 3º trial — Coal Stoker: fogo também dá fria/raio a 50% (com Tantalum ≈ +41%)."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 7/8} · 4º trial — Kitavan Engraving: +15% de vida."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 8/8} · 4º trial — Flowing Metal: 50% da armour contra elemental."
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+      "level_interval": [
+        1,
+        21
+      ],
+      "additional_text": "<b>{Clear 1-21.} Da Ready Stance: giro + projéteis. Carrega as Buried Blades da Earthrend.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemChain",
+          "level_interval": [
+            1,
+            21
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            1,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+      "level_interval": [
+        1,
+        40
+      ],
+      "additional_text": "<b>{Boss 1-40 (1 botão).} Com Frenzy (do Rending Dash) ou alvo Parried: explosão + bleed. Sem isso: dois golpes normais.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutality",
+          "level_interval": [
+            1,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            1,
+            40
+          ],
+          "additional_text": "Mana: a skill de boss é a que mais drena até o 40."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            3,
+            13
+          ],
+          "additional_text": "No 14 vai pro Blade Plunge, no 22 pro Cyclone."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombat",
+          "level_interval": [
+            6,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemHeavySwing",
+          "level_interval": [
+            10,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecute",
+          "level_interval": [
+            22,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEarthrend",
+      "level_interval": [
+        6,
+        40
+      ],
+      "additional_text": "Da Ready Stance cria Buried Blades: alvo da Charged Slash (até 21) e do Blade Plunge (14-40).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            6,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemWarBanner",
+      "level_interval": [
+        11,
+        100
+      ],
+      "additional_text": "Aura de ataque (30 Spirit, quest do ato 1)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBladePlunge",
+      "level_interval": [
+        14,
+        40
+      ],
+      "additional_text": "<b>{Clear 14-40.} Explode as Buried Blades ao soltar o canal.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityThree",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            14,
+            21
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            22,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemRendingDash",
+      "level_interval": [
+        14,
+        100
+      ],
+      "additional_text": "Mobilidade + Frenzy (alimenta a Bloodied Blade até o 40).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            41,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemCyclone",
+      "level_interval": [
+        22,
+        100
+      ],
+      "additional_text": "<b>{Clear principal a partir do 22.} Mana Leech sustenta a campanha.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemBurgeonTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemImpactShockwave",
+          "level_interval": [
+            22,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemAttrition",
+      "level_interval": [
+        36,
+        100
+      ],
+      "additional_text": "30 Spirit (quest do ato 3). Se a Manifest Weapon não couber no Spirit, tire o Attrition até o lvl 61 (+40 Spirit)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemWorldcutter",
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<b>{Boss.} Canalize 3 stages e solte. Leve mana flask.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemHeavySwing",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityThree",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemHeft",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "Se faltar mana, troque por Efficiency I (tire do Rending Dash)."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+          "level_interval": [
+            41,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemRainOfSteel",
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "Burst com 40 Glory. Glory vem de Heavy Stun.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutality",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecuteTwo",
+          "level_interval": [
+            52,
+            100
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "additional_text": "<b>{Set 1:} melhor espada 2H do nível. Parry na espada só com Flourished (lvl 33) ou Balanced Longsword (lvl 79)."
+    },
+    {
+      "inventory_id": "Offhand2",
+      "additional_text": "<b>{Set 2 (opcional):} escudo de Strength sozinho (Raise Shield), troca manual. Sem nós de escudo."
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "additional_text": "<b>{Body Normal (branca)} de Strength: exigência do Smith's Masterwork. Qualidade e runas valem."
+    }
+  ]
+}

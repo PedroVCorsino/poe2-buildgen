@@ -1,0 +1,19 @@
+{
+  "source": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+  "commit": "01b8050",
+  "commit_date": "2026-12-16",
+  "tree_version": "1_0",
+  "counts": {
+    "nodes": 5422,
+    "classes": 10,
+    "gems": 1243,
+    "slots": 21
+  },
+  "files": {
+    "tree.json.gz": "fd2c522b455c2f93804d0769f7689ac10da9b050747003d3020967ef042c04c1",
+    "gems.json.gz": "51688834e425343df62b711b0ffd47015845052fb54929edf7ad1b5bdd0b59f9",
+    "misc.json": "44966c0b55f12e717865d48e0c05c185ad6e892167c1ebd5fe3a6eb38f40e3b2",
+    "slots.json": "77bd335598327a402feecbd4b19da39846275ab4de89800db349a5c93d09e9bd"
+  },
+  "license": "Path of Building: MIT (c) David Gowor and contributors. Game data (c) Grinding Gear Games."
+}

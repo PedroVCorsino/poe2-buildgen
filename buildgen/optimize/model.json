@@ -1,0 +1,188 @@
+{
+ "_doc": "Parameters of the heuristic scoring model (stage S4). Every number here is an assumption (label I) unless 'source' says otherwise. Builds override them through spec.profile. Changing a value changes every optimization: run `python -m buildgen bench` afterwards.",
+ "uptime": {
+  "_doc": "Fraction of the time a condition is assumed true.",
+  "target": {
+   "default": 0.3,
+   "heavy_stunned_enemies": 0.4,
+   "stunned_enemies": 0.4,
+   "rare_or_unique_enemies": 0.35,
+   "rare_and_unique_enemies": 0.35,
+   "unique_enemies": 0.25,
+   "enemies": 1.0,
+   "enemies_with_fully_broken_armour": 0.4,
+   "burning_enemies": 0.3
+  },
+  "state": {
+   "default": 0.3,
+   "moving": 0.5,
+   "stationary": 0.25,
+   "surrounded": 0.3,
+   "in_presence": 0.6,
+   "dual_wielding": 0.0,
+   "shapeshifted": 0.0,
+   "channelling": 0.0,
+   "parrying": 0.0
+  },
+  "kind": {
+   "recently": 0.6,
+   "not_recently": 0.3,
+   "consumed": 0.4,
+   "used": 0.4,
+   "has": 0.4,
+   "pool_state": 0.2,
+   "target_pool": 0.15,
+   "target_state": 0.3,
+   "affected_by": 0.3,
+   "on_ground": 0.1,
+   "at_least": 0.2,
+   "self_ailment": 0.05,
+   "in_presence": 0.4,
+   "distance": 0.3,
+   "state_known": 0.3
+  },
+  "event": 0.3,
+  "per": 0.0,
+  "generic": 0.15,
+  "recently": 0.6,
+  "source": {
+   "default": 1.0,
+   "equipped_body_armour": 0.45,
+   "equipped_shield": 0.15,
+   "equipped_helmet": 0.15,
+   "equipped_gloves": 0.12,
+   "equipped_boots": 0.12
+  }
+ },
+ "enemy_resistance": 0.3,
+ "base_player_resistance": 60,
+ "base_crit_bonus": 100,
+ "life": {
+  "base": 16,
+  "per_level": 12,
+  "per_strength": 2,
+  "source": "PoB characterConstants.life_per_level, CalcSetup base 16, CalcPerform Str*2"
+ },
+ "reference_defense_per_level": {
+  "armour": 20,
+  "evasion": 20,
+  "energy_shield": 4,
+  "_doc": "total defense from gear of the right type, per character level (I)"
+ },
+ "hits": {
+  "mob_mult": 1.5,
+  "boss_mult": 4.0,
+  "boss_weight": 0.5,
+  "phys_share": 0.5,
+  "armour_ratio": 10,
+  "source": "monsterDamageTable x mult; ratio from PoB ArmourRatio"
+ },
+ "max_phys_dr": 0.9,
+ "recovery": {
+  "regen_pct_life": 0.06,
+  "recoup_life": 0.004,
+  "recoup_mana": 0.0,
+  "life_leech": 0.002
+ },
+ "utility_damage": {
+  "aoe": 0.15,
+  "accuracy": 0.05,
+  "cooldown_recovery": 0.08,
+  "duration": 0.02
+ },
+ "utility_defense": {
+  "stun_threshold": 0.03,
+  "block_chance": 0.1,
+  "movement_speed": 0.05,
+  "flask": 0.02
+ },
+ "attribute_deficit_penalty": 0.02,
+ "phases": [
+  [
+   12,
+   "phase.act1"
+  ],
+  [
+   28,
+   "phase.act2"
+  ],
+  [
+   44,
+   "phase.act3"
+  ],
+  [
+   52,
+   "phase.act4"
+  ],
+  [
+   63,
+   "phase.act5_6"
+  ],
+  [
+   80,
+   "phase.post"
+  ],
+  [
+   100,
+   "phase.final"
+  ]
+ ],
+ "quest_points": {
+  "_doc": "cumulative bonus passive points from quests by character level; taken from the four builds that agree (Cinder Anvil, Para de dar respec, Ve se joga, Instinto). Hypothesis H: Sorrowstead used half of this.",
+  "table": [
+   [
+    10,
+    2
+   ],
+   [
+    12,
+    4
+   ],
+   [
+    25,
+    6
+   ],
+   [
+    28,
+    8
+   ],
+   [
+    34,
+    10
+   ],
+   [
+    44,
+    12
+   ],
+   [
+    51,
+    16
+   ],
+   [
+    61,
+    18
+   ],
+   [
+    62,
+    22
+   ],
+   [
+    64,
+    24
+   ]
+  ]
+ },
+ "gear_strength_requirement": {
+  "value": 250,
+  "_doc": "sum of Str requirements of boots+gloves+helmet at endgame for Str bases (I)"
+ },
+ "flag_values": [
+  {
+   "match": "damage_with_hits_is_lucky",
+   "feature": "dmg_more_log",
+   "value": 0.22,
+   "uptime_from_text": true,
+   "_doc": "Lucky damage ≈ +22% average for a uniform roll between min and max = max/min ≈ 2 (I)"
+  }
+ ]
+}

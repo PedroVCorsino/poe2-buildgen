@@ -1,0 +1,1611 @@
+{
+  "name": "Cinder Anvil (Completo)",
+  "ascendancy": "Warrior3",
+  "description": "Cinder Anvil — Warrior Smith of Kitava, tank com porrada. Revisão pós-ato 1 + remapeamento. Set 1: martelo 2H (RT Rolling Slam, A Boneshatter, LT+RT Perfect Strike → Supercharged Slam, Forge Hammer, Hammer of the Gods, Leap Slam). Set 2: escudo (LB Raise Shield, LT+LB Resonating Shield). Qualquer set: X Molten Blast, Y Infernal Cry, RB Armour Breaker, Herald of Ash. Sem respec do 1 ao endgame.",
+  "passives": [
+    {
+      "id": "marauder594",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Início do Warrior}"
+    },
+    {
+      "id": "melee17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 1/119 · lvl 2 · Ato 1}"
+    },
+    {
+      "id": "melee18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 2/119 · lvl 3 · Ato 1}"
+    },
+    {
+      "id": "stun4_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 3/119 · lvl 4 · Ato 1}"
+    },
+    {
+      "id": "stun5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 4/119 · lvl 5 · Ato 1}"
+    },
+    {
+      "id": "marauder_brute_notable1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 5/119 · lvl 6 · Ato 1}"
+    },
+    {
+      "id": "armour5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 6/119 · lvl 7 · Ato 1}"
+    },
+    {
+      "id": "armour35",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 7/119 · lvl 8 · Ato 1}\nSturdy Metal: body é Normal (branca) por causa do Smith's Masterwork; os 80% valem sobre a base."
+    },
+    {
+      "id": "armour14",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 8/119 · lvl 9 · Ato 1}"
+    },
+    {
+      "id": "marauder_brute_notable2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 9/119 · lvl 10 · Ato 1}"
+    },
+    {
+      "id": "strength17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 10/119 · lvl 10 · Ato 1}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 11/119 · lvl 10 · Ato 1}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength19",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 12/119 · lvl 11 · Ato 1}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength58",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 13/119 · lvl 12 · Ato 1}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "life_costs3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 14/119 · lvl 12 · Ato 1}"
+    },
+    {
+      "id": "life_costs2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 15/119 · lvl 12 · Ato 1}"
+    },
+    {
+      "id": "life_costs1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 16/119 · lvl 13 · Ato 2}"
+    },
+    {
+      "id": "reduced_attack_cost4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 17/119 · lvl 14 · Ato 2}\nPrice of Freedom: 18% do custo de mana vira vida; +15% de eficiência."
+    },
+    {
+      "id": "fire10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 18/119 · lvl 15 · Ato 2}"
+    },
+    {
+      "id": "fire16",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 19/119 · lvl 16 · Ato 2}"
+    },
+    {
+      "id": "fire38",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 20/119 · lvl 17 · Ato 2}\nBurning Strikes: 12% do físico como fogo extra em todo hit."
+    },
+    {
+      "id": "strength21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 21/119 · lvl 18 · Ato 2}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "two_handed1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 22/119 · lvl 19 · Ato 2}"
+    },
+    {
+      "id": "two_handed2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 23/119 · lvl 20 · Ato 2}"
+    },
+    {
+      "id": "two_handed3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 24/119 · lvl 21 · Ato 2}"
+    },
+    {
+      "id": "two_handed4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 25/119 · lvl 22 · Ato 2}"
+    },
+    {
+      "id": "two_handed8",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 26/119 · lvl 23 · Ato 2}"
+    },
+    {
+      "id": "strength22",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 27/119 · lvl 24 · Ato 2}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "armour19",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 28/119 · lvl 25 · Ato 2}"
+    },
+    {
+      "id": "armour8",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 29/119 · lvl 25 · Ato 2}"
+    },
+    {
+      "id": "armour11",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 30/119 · lvl 25 · Ato 2}"
+    },
+    {
+      "id": "armour12",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 31/119 · lvl 26 · Ato 2}"
+    },
+    {
+      "id": "melee54",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 32/119 · lvl 27 · Ato 2}"
+    },
+    {
+      "id": "melee55",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 33/119 · lvl 28 · Ato 2}"
+    },
+    {
+      "id": "strength15",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 34/119 · lvl 28 · Ato 2}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes32",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 35/119 · lvl 28 · Ato 2}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes48",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 36/119 · lvl 29 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength68",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 37/119 · lvl 30 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength67",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 38/119 · lvl 31 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes71",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 39/119 · lvl 32 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength65_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 40/119 · lvl 33 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "mace3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 41/119 · lvl 34 · Ato 3}"
+    },
+    {
+      "id": "mace5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 42/119 · lvl 34 · Ato 3}"
+    },
+    {
+      "id": "mace6_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 43/119 · lvl 34 · Ato 3}\nSkullcrusher: 20% MORE de dano contra Heavy Stunned com martelo."
+    },
+    {
+      "id": "armour23",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 44/119 · lvl 35 · Ato 3}"
+    },
+    {
+      "id": "life_regeneration1",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 45/119 · lvl 36 · Ato 3}"
+    },
+    {
+      "id": "armour34",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 46/119 · lvl 37 · Ato 3}\nMade to Last: +30% armour e 5% do físico evitado volta como vida."
+    },
+    {
+      "id": "slow_attacks2_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 47/119 · lvl 38 · Ato 3}"
+    },
+    {
+      "id": "slow_attacks3",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 48/119 · lvl 39 · Ato 3}"
+    },
+    {
+      "id": "slow_attacks5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 49/119 · lvl 40 · Ato 3}"
+    },
+    {
+      "id": "slow_attacks10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 50/119 · lvl 41 · Ato 3}"
+    },
+    {
+      "id": "strength64",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 51/119 · lvl 42 · Ato 3}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "fire_penetration21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 52/119 · lvl 43 · Ato 3}"
+    },
+    {
+      "id": "fire_penetration20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 53/119 · lvl 44 · Ato 3}"
+    },
+    {
+      "id": "fire_penetration27",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 54/119 · lvl 44 · Ato 3}\nOverheating Blow: +25% do físico como fogo contra Heavy Stunned."
+    },
+    {
+      "id": "mace13",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 55/119 · lvl 44 · Ato 3}"
+    },
+    {
+      "id": "mace12",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 56/119 · lvl 45 · Ato 4}"
+    },
+    {
+      "id": "mace15",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 57/119 · lvl 46 · Ato 4}\nSplit the Earth: 20% de chance de aftershock nos slams de martelo."
+    },
+    {
+      "id": "strength42",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 58/119 · lvl 47 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength41",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 59/119 · lvl 48 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength40_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 60/119 · lvl 49 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength39_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 61/119 · lvl 50 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength38",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 62/119 · lvl 51 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength36",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 63/119 · lvl 51 · Ato 4}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "life_regeneration25",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 64/119 · lvl 51 · Ato 4}"
+    },
+    {
+      "id": "life_regeneration17_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 65/119 · lvl 51 · Ato 4}"
+    },
+    {
+      "id": "endurance_charges13",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 66/119 · lvl 51 · Ato 4}"
+    },
+    {
+      "id": "endurance_charges15",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 67/119 · lvl 52 · Ato 4}"
+    },
+    {
+      "id": "endurance_charges16_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 68/119 · lvl 53 · Atos 5-6}\nFlare: +15% de todo o dano como fogo por 8s depois de consumir Endurance (Boneshatter/Perfect Strike → Infernal Cry)."
+    },
+    {
+      "id": "armour25",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 69/119 · lvl 54 · Atos 5-6}"
+    },
+    {
+      "id": "armour33",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 70/119 · lvl 55 · Atos 5-6}\nHeavy Armour: armour = 150% da Str exigida por bota+luva+elmo. Use bases de Str."
+    },
+    {
+      "id": "melee57",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 71/119 · lvl 56 · Atos 5-6}"
+    },
+    {
+      "id": "mace8",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 72/119 · lvl 57 · Atos 5-6}"
+    },
+    {
+      "id": "mace11",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 73/119 · lvl 58 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed7",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 74/119 · lvl 59 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed5_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 75/119 · lvl 60 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed6",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 76/119 · lvl 61 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 77/119 · lvl 61 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed17",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 78/119 · lvl 61 · Atos 5-6}"
+    },
+    {
+      "id": "two_handed18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 79/119 · lvl 62 · Atos 5-6}"
+    },
+    {
+      "id": "armour27",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 80/119 · lvl 62 · Atos 5-6}"
+    },
+    {
+      "id": "armour_break11",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 81/119 · lvl 62 · Atos 5-6}"
+    },
+    {
+      "id": "armour_break14",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 82/119 · lvl 62 · Atos 5-6}"
+    },
+    {
+      "id": "armour_break15__",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 83/119 · lvl 62 · Atos 5-6}"
+    },
+    {
+      "id": "armour_break16_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 84/119 · lvl 63 · Atos 5-6}\nMolten One's Gift: a armour quebrada também aumenta o fogo tomado."
+    },
+    {
+      "id": "attributes5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 85/119 · lvl 64 · Pós-campanha}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes70",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 86/119 · lvl 64 · Pós-campanha}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "maximum_resistances2",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 87/119 · lvl 64 · Pós-campanha}"
+    },
+    {
+      "id": "maximum_resistances3_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 88/119 · lvl 65 · Pós-campanha}"
+    },
+    {
+      "id": "maximum_resistances21",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 89/119 · lvl 66 · Pós-campanha}\nPrism Guard: +30% da armour contra elemental (com Flowing Metal: 80%)."
+    },
+    {
+      "id": "attributes58",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 90/119 · lvl 67 · Pós-campanha}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "stun22",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 91/119 · lvl 68 · Pós-campanha}"
+    },
+    {
+      "id": "stun20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 92/119 · lvl 69 · Pós-campanha}"
+    },
+    {
+      "id": "stun16",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 93/119 · lvl 70 · Pós-campanha}\nPerfect Opportunity: dano Lucky contra Heavy Stunned."
+    },
+    {
+      "id": "armour20",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 94/119 · lvl 71 · Pós-campanha}"
+    },
+    {
+      "id": "armour22",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 95/119 · lvl 72 · Pós-campanha}"
+    },
+    {
+      "id": "armour32",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 96/119 · lvl 73 · Pós-campanha}\nBlade Catcher: armour em dobro contra crítico."
+    },
+    {
+      "id": "strength50",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 97/119 · lvl 74 · Pós-campanha}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "being_surrounded5",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 98/119 · lvl 75 · Pós-campanha}"
+    },
+    {
+      "id": "being_surrounded4",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 99/119 · lvl 76 · Pós-campanha}"
+    },
+    {
+      "id": "being_surrounded9",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 100/119 · lvl 77 · Pós-campanha}\nIn the Thick of It: 2,5% de regen/s cercado."
+    },
+    {
+      "id": "fire56",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 101/119 · lvl 78 · Pós-campanha}"
+    },
+    {
+      "id": "fire55",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 102/119 · lvl 79 · Pós-campanha}"
+    },
+    {
+      "id": "fire57",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 103/119 · lvl 80 · Pós-campanha}"
+    },
+    {
+      "id": "strength37",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 104/119 · lvl 81 · Final}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes30_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 105/119 · lvl 82 · Final}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity13",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 106/119 · lvl 83 · Final}\n<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attack23_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 107/119 · lvl 84 · Final}"
+    },
+    {
+      "id": "attack26",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 108/119 · lvl 85 · Final}"
+    },
+    {
+      "id": "attack30",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 109/119 · lvl 86 · Final}"
+    },
+    {
+      "id": "attack29",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 110/119 · lvl 87 · Final}\nPresence Present: depois do Living Weapon (Manifest Weapon conta como aliado? testar)."
+    },
+    {
+      "id": "attack31",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 111/119 · lvl 88 · Final}"
+    },
+    {
+      "id": "attack32_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 112/119 · lvl 89 · Final}"
+    },
+    {
+      "id": "attack33_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 113/119 · lvl 90 · Final}"
+    },
+    {
+      "id": "armour18",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 114/119 · lvl 91 · Final}"
+    },
+    {
+      "id": "armour10",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 115/119 · lvl 92 · Final}"
+    },
+    {
+      "id": "armour21_",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 116/119 · lvl 93 · Final}"
+    },
+    {
+      "id": "armour_break28",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 117/119 · lvl 94 · Final}"
+    },
+    {
+      "id": "armour_break29",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 118/119 · lvl 95 · Final}"
+    },
+    {
+      "id": "armour_break37",
+      "weapon_set": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ordem 119/119 · lvl 96 · Final}"
+    },
+    {
+      "id": "AscendancyWarrior3Start",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy · 1º trial (grátis)}"
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_0",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy · 1º trial (grátis)}\nSmith's Masterwork: body armour só Normal; +200 de armour por opção."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 1/8 · 1º trial}\nLeather Bindings: body dá 3% de regen de vida/s."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 2/8 · 1º trial}\nTantalum Alloy: body dá +75% de resistência a fogo."
+    },
+    {
+      "id": "AscendancyWarrior3Small2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 3/8 · 2º trial}"
+    },
+    {
+      "id": "AscendancyWarrior3Notable2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 4/8 · 2º trial}\nLiving Weapon: Manifest Weapon (cópia da arma da mão principal). Spirit e troca de set: testar."
+    },
+    {
+      "id": "AscendancyWarrior3Small4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 5/8 · 3º trial}"
+    },
+    {
+      "id": "AscendancyWarrior3Notable4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 6/8 · 3º trial}\nCoal Stoker: fogo também dá fria/raio a 50% (com Tantalum ≈ +41%)."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 7/8 · 4º trial}\nKitavan Engraving: +15% de vida."
+    },
+    {
+      "id": "AscendancyWarrior3Notable6_8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Ascendancy 8/8 · 4º trial}\nFlowing Metal: 50% da armour contra elemental."
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemBoneshatter",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{[A] Strike de Heavy Stun e finalizador de perto (set 1).} Heavy Stun → shockwave + Endurance (Flare) + Glory (Hammer of the Gods). Stunforged: Forged in Flame sem bigorna.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemStunforged",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "Heavy Stun dos Strikes dá Forged in Flame: slams com +25% do dano como fogo."
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemEnduringImpact",
+          "level_interval": [
+            1,
+            9
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemEnduringImpactTwo",
+          "level_interval": [
+            10,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverpower",
+          "level_interval": [
+            3,
+            9
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverpowerTwo",
+          "level_interval": [
+            10,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombat",
+          "level_interval": [
+            6,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemHeavySwing",
+          "level_interval": [
+            10,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemRollingSlam",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{[RT] Clear principal (set 1).} Gatilho pra repetição. 2 slams por uso; 50% more contra Heavy Stunned. Carrega o jogo junto com o Herald of Ash.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecute",
+          "level_interval": [
+            1,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemFireInfusion",
+          "level_interval": [
+            1,
+            40
+          ],
+          "additional_text": "No 41 vai para o Supercharged Slam."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            1,
+            5
+          ],
+          "additional_text": "Área pro clear. No 6 vira Magnified Area II."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+          "level_interval": [
+            6,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemAftershockTwo",
+          "level_interval": [
+            10,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "Vem do Perfect Strike no 41."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemFistOfWar",
+          "level_interval": [
+            1,
+            5
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemFistOfWarTwo",
+          "level_interval": [
+            6,
+            100
+          ],
+          "additional_text": "A cada 4s o próximo slam vem com Ancestral Boost. Skill mais spammada = boost sempre pronto. Custa ×1,5 de mana."
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+      "level_interval": [
+        10,
+        100
+      ],
+      "additional_text": "<b>{[sem botão] Buff permanente, 30 de Spirit.} Overkill com ataque explode e causa Ignite em volta: clear em área. No 2º trial (~40) a Manifest Weapon também usa Spirit (custo não está no PoB): se não couber os dois, o Herald sai."
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemMoltenBlast",
+      "level_interval": [
+        14,
+        100
+      ],
+      "additional_text": "<b>{[X] Finalizar de longe (qualquer set).} Projétil que explode e solta estilhaços em cone. Aceita martelo 1H e 2H: deixar em 'qualquer set' evita troca depois do A.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemFireMastery",
+          "level_interval": [
+            14,
+            100
+          ],
+          "additional_text": "+1 nível (skill de fogo)."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+          "level_interval": [
+            14,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            14,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "<b>{[Y] Fogo (qualquer set).} No Y pra pegar o hábito. Empodera ataques e consome Endurance → Flare. DECISÃO ATÉ O LVL ~45: os pontos 66-68 só valem se o grito for usado a cada 8s no boss; se não, refazer a rota desse trecho."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemArmourBreaker",
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "<b>{[RB] Quebra de armour (qualquer set).} Aceita martelo 1H e 2H: não troca de set. ~3× a quebra por hit do Resonating Shield. Tem knockback: no clear empurra os mobs, então é pra boss e rare.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemDemolisher",
+          "level_interval": [
+            6,
+            100
+          ],
+          "additional_text": "+50% de quebra."
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemArmourExplosion",
+          "level_interval": [
+            6,
+            100
+          ],
+          "additional_text": "Explosão de fogo ao quebrar a armour toda."
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemResonatingShield",
+      "level_interval": [
+        14,
+        100
+      ],
+      "additional_text": "<b>{[LT+LB] Bloqueio + quebra (set 2, escudo).} Canaliza: bloqueia todo hit bloqueável, quebra armour em área e não deixa o Heavy Stun cair. Anda a −50%. Mana ~12/s (gema 5) a ~26/s (gema 13): bom pra bloqueio curto, caro segurando.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+          "level_interval": [
+            14,
+            100
+          ],
+          "additional_text": "Mais hits por segundo = quebra mais rápido (o custo de mana também sobe)."
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            14,
+            100
+          ],
+          "additional_text": "Mana Leech: compensa parte do custo canalizando."
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemVanguardTwo",
+          "level_interval": [
+            14,
+            100
+          ],
+          "additional_text": "Ganha Guard (escala com Str) por 4s ao dar stun canalizando."
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemPerfectStrike",
+      "level_interval": [
+        14,
+        40
+      ],
+      "additional_text": "<b>{[LT+RT] Golpe pesado 14-40 (set 1).} Canaliza e solta no timing (janela ~195ms com Window of Opportunity). Perfeito: Endurance e Forged in Flame. Se o timing não encaixar, troque Window of Opportunity por Burgeon I ou use Sunder no 31.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemWindowOfOpportunity",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemPerfectedEndurance",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemElementalPenetration",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            14,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemLeapSlam",
+      "level_interval": [
+        22,
+        51
+      ],
+      "additional_text": "<b>{[LT+B] Entrada (set 1), 22-51.} B = movimento. Consome a Fully Broken Armour: +500% de stun naquele golpe → Heavy Stun. Sai no 52 para o Hammer of the Gods caber no limite de 10 gemas (ver guia).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemCrater",
+          "level_interval": [
+            22,
+            51
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOverpowerThree",
+          "level_interval": [
+            22,
+            51
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemOpeningMove",
+          "level_interval": [
+            22,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemForgeHammer",
+      "level_interval": [
+        31,
+        100
+      ],
+      "additional_text": "<b>{[LT+X] Burst a cada 8s (set 1).} Forge Hammer → Infernal Cry: o grito estilhaça o martelo. ~+13% de DPS de boss (estimativa).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+          "level_interval": [
+            31,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemAftershock",
+          "level_interval": [
+            31,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemSuperchargedSlam",
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<b>{[LT+RT] Golpe pesado 41+ (set 1, só 2H).} Segura até 3 estágios e solta. Ignora velocidade de ataque: use o martelo 2H de maior dano. Se no boss render pouco (poucos aftershocks), troque por Sunder.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemFireInfusion",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "+25% de todo o dano como fogo."
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemBurgeonTwo",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemHeft",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+          "level_interval": [
+            41,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemHammerOfTheGods",
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "<b>{[LT+Y] Finalização (set 1).} Glory vem de Heavy Stun. Quando acender, use.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemGloriousCarnage",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecuteTwo",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+          "level_interval": [
+            52,
+            100
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "additional_text": "<b>{Set 1: martelo 2H} de maior dano bruto do nível (o Supercharged Slam ignora velocidade). Ex.: Blacksmith Maul (48), Totemic Greatclub (50, warcry empodera +1), Giant Maul (61), Massive Greathammer (77)."
+    },
+    {
+      "inventory_id": "Weapon2",
+      "additional_text": "<b>{Set 2: qualquer martelo 1H.} Só ocupa a mão; o set 2 existe pro escudo. Nenhuma skill usa essa arma."
+    },
+    {
+      "inventory_id": "Offhand2",
+      "additional_text": "<b>{Set 2: escudo de Strength (Armoured Shield)} para Raise Shield [LB] e Resonating Shield [LT+LB]. A armour do escudo soma dano físico ao Resonating Shield."
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "additional_text": "<b>{Body Normal (branca)} de Strength: exigência do Smith's Masterwork. Qualidade e runas valem."
+    },
+    {
+      "inventory_id": "Helm1",
+      "additional_text": "<b>{Elmo de Strength}: a Str exigida vira armour pelo Heavy Armour."
+    },
+    {
+      "inventory_id": "Gloves1",
+      "additional_text": "<b>{Luvas de Strength}: Heavy Armour."
+    },
+    {
+      "inventory_id": "Boots1",
+      "additional_text": "<b>{Botas de Strength}: Heavy Armour."
+    },
+    {
+      "inventory_id": "Flask1",
+      "slot_x": 1,
+      "additional_text": "<b>{Mana flask}: obrigatório no boss (Supercharged Slam canalizando gasta mais que a regen)."
+    }
+  ]
+}

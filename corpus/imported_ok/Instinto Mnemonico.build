@@ -1,0 +1,1359 @@
+{
+  "name": "Instinto Mnemonico",
+  "ascendancy": "Duelist2",
+  "description": "Knight 2H fisico. Leveling: Charged Slash + Earthrend, Blade Plunge, boss com Bloodied Blade. Final: Cyclone (clear), Parry -> Worldcutter (boss). Defesa Armour + Evasion. Sem respec do lvl 1 ao endgame. Ascendancy: Honourbound, Glorious Entrance, Esteemed Mentor (Squire), Lead the Crusade (Justice).",
+  "passives": [
+    {
+      "id": "duelist597",
+      "level_interval": [
+        1,
+        100
+      ]
+    },
+    {
+      "id": "projectiles18",
+      "weapon_set": 0,
+      "level_interval": [
+        2,
+        100
+      ]
+    },
+    {
+      "id": "attack_speed2_",
+      "weapon_set": 0,
+      "level_interval": [
+        3,
+        100
+      ]
+    },
+    {
+      "id": "attack_speed14",
+      "weapon_set": 0,
+      "level_interval": [
+        4,
+        100
+      ]
+    },
+    {
+      "id": "projectiles21_",
+      "weapon_set": 0,
+      "level_interval": [
+        5,
+        100
+      ]
+    },
+    {
+      "id": "duelist_mercenary_notable2",
+      "weapon_set": 0,
+      "level_interval": [
+        6,
+        100
+      ]
+    },
+    {
+      "id": "projectiles7",
+      "weapon_set": 0,
+      "level_interval": [
+        7,
+        100
+      ]
+    },
+    {
+      "id": "projectiles6__",
+      "weapon_set": 0,
+      "level_interval": [
+        8,
+        100
+      ]
+    },
+    {
+      "id": "projectiles28_",
+      "weapon_set": 0,
+      "level_interval": [
+        9,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion27",
+      "weapon_set": 0,
+      "level_interval": [
+        10,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion28",
+      "weapon_set": 0,
+      "level_interval": [
+        10,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion26",
+      "weapon_set": 0,
+      "level_interval": [
+        10,
+        100
+      ]
+    },
+    {
+      "id": "duelist_mercenary_notable1",
+      "weapon_set": 0,
+      "level_interval": [
+        11,
+        100
+      ]
+    },
+    {
+      "id": "life_regeneration24",
+      "weapon_set": 0,
+      "level_interval": [
+        12,
+        100
+      ]
+    },
+    {
+      "id": "life_regeneration17_",
+      "weapon_set": 0,
+      "level_interval": [
+        12,
+        100
+      ]
+    },
+    {
+      "id": "projectiles4__",
+      "weapon_set": 0,
+      "level_interval": [
+        12,
+        100
+      ]
+    },
+    {
+      "id": "dexterity30_",
+      "weapon_set": 0,
+      "level_interval": [
+        13,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity69",
+      "weapon_set": 0,
+      "level_interval": [
+        14,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "melee23_",
+      "weapon_set": 0,
+      "level_interval": [
+        15,
+        100
+      ]
+    },
+    {
+      "id": "melee24_",
+      "weapon_set": 0,
+      "level_interval": [
+        16,
+        100
+      ]
+    },
+    {
+      "id": "melee37_",
+      "weapon_set": 0,
+      "level_interval": [
+        17,
+        100
+      ]
+    },
+    {
+      "id": "life_regeneration25",
+      "weapon_set": 0,
+      "level_interval": [
+        18,
+        100
+      ]
+    },
+    {
+      "id": "strength36",
+      "weapon_set": 0,
+      "level_interval": [
+        19,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength38",
+      "weapon_set": 0,
+      "level_interval": [
+        20,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength39_",
+      "weapon_set": 0,
+      "level_interval": [
+        21,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "armour_break28",
+      "weapon_set": 0,
+      "level_interval": [
+        22,
+        100
+      ]
+    },
+    {
+      "id": "armour_break29",
+      "weapon_set": 0,
+      "level_interval": [
+        23,
+        100
+      ]
+    },
+    {
+      "id": "armour_break37",
+      "weapon_set": 0,
+      "level_interval": [
+        24,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion4",
+      "weapon_set": 0,
+      "level_interval": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion13",
+      "weapon_set": 0,
+      "level_interval": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": "two_handed7",
+      "weapon_set": 0,
+      "level_interval": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": "two_handed5_",
+      "weapon_set": 0,
+      "level_interval": [
+        26,
+        100
+      ]
+    },
+    {
+      "id": "two_handed6",
+      "weapon_set": 0,
+      "level_interval": [
+        27,
+        100
+      ]
+    },
+    {
+      "id": "two_handed20",
+      "weapon_set": 0,
+      "level_interval": [
+        28,
+        100
+      ]
+    },
+    {
+      "id": "two_handed17",
+      "weapon_set": 0,
+      "level_interval": [
+        28,
+        100
+      ]
+    },
+    {
+      "id": "two_handed18",
+      "weapon_set": 0,
+      "level_interval": [
+        28,
+        100
+      ]
+    },
+    {
+      "id": "cooldowns1",
+      "weapon_set": 0,
+      "level_interval": [
+        29,
+        100
+      ]
+    },
+    {
+      "id": "cooldowns20",
+      "weapon_set": 0,
+      "level_interval": [
+        30,
+        100
+      ],
+      "additional_text": "Parry: +15% magnitude e +15% duração do Parried (o +20% com escudo só vale no set 2)."
+    },
+    {
+      "id": "strength37",
+      "weapon_set": 0,
+      "level_interval": [
+        31,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "duelist84",
+      "weapon_set": 0,
+      "level_interval": [
+        32,
+        100
+      ]
+    },
+    {
+      "id": "duelist50",
+      "weapon_set": 0,
+      "level_interval": [
+        33,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion30_",
+      "weapon_set": 0,
+      "level_interval": [
+        34,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion31",
+      "weapon_set": 0,
+      "level_interval": [
+        34,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion34",
+      "weapon_set": 0,
+      "level_interval": [
+        34,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion33",
+      "weapon_set": 0,
+      "level_interval": [
+        35,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion29",
+      "weapon_set": 0,
+      "level_interval": [
+        36,
+        100
+      ]
+    },
+    {
+      "id": "strength40_",
+      "weapon_set": 0,
+      "level_interval": [
+        37,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength50",
+      "weapon_set": 0,
+      "level_interval": [
+        38,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength79",
+      "weapon_set": 0,
+      "level_interval": [
+        39,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength76",
+      "weapon_set": 0,
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "attributes18",
+      "weapon_set": 0,
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "duelist97",
+      "weapon_set": 0,
+      "level_interval": [
+        42,
+        100
+      ]
+    },
+    {
+      "id": "duelist111",
+      "weapon_set": 0,
+      "level_interval": [
+        43,
+        100
+      ]
+    },
+    {
+      "id": "duelist39",
+      "weapon_set": 0,
+      "level_interval": [
+        44,
+        100
+      ],
+      "additional_text": "Mana do Cyclone/Worldcutter (canalizados)."
+    },
+    {
+      "id": "duelist98",
+      "weapon_set": 0,
+      "level_interval": [
+        44,
+        100
+      ]
+    },
+    {
+      "id": "duelist41",
+      "weapon_set": 0,
+      "level_interval": [
+        44,
+        100
+      ],
+      "additional_text": "Cyclone: +35% de dano de ataque enquanto se move."
+    },
+    {
+      "id": "two_handed14",
+      "weapon_set": 0,
+      "level_interval": [
+        45,
+        100
+      ]
+    },
+    {
+      "id": "dexterity70",
+      "weapon_set": 0,
+      "level_interval": [
+        46,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "dexterity66",
+      "weapon_set": 0,
+      "level_interval": [
+        47,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "attack7",
+      "weapon_set": 0,
+      "level_interval": [
+        48,
+        100
+      ]
+    },
+    {
+      "id": "attack10",
+      "weapon_set": 0,
+      "level_interval": [
+        49,
+        100
+      ]
+    },
+    {
+      "id": "attack11",
+      "weapon_set": 0,
+      "level_interval": [
+        50,
+        100
+      ]
+    },
+    {
+      "id": "dexterity65_",
+      "weapon_set": 0,
+      "level_interval": [
+        51,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "accuracy24",
+      "weapon_set": 0,
+      "level_interval": [
+        51,
+        100
+      ]
+    },
+    {
+      "id": "accuracy15",
+      "weapon_set": 0,
+      "level_interval": [
+        51,
+        100
+      ]
+    },
+    {
+      "id": "accuracy27",
+      "weapon_set": 0,
+      "level_interval": [
+        51,
+        100
+      ]
+    },
+    {
+      "id": "accuracy19",
+      "weapon_set": 0,
+      "level_interval": [
+        51,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion20_",
+      "weapon_set": 0,
+      "level_interval": [
+        52,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion10",
+      "weapon_set": 0,
+      "level_interval": [
+        53,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion12",
+      "weapon_set": 0,
+      "level_interval": [
+        54,
+        100
+      ]
+    },
+    {
+      "id": "strength41",
+      "weapon_set": 0,
+      "level_interval": [
+        55,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength42",
+      "weapon_set": 0,
+      "level_interval": [
+        56,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength22",
+      "weapon_set": 0,
+      "level_interval": [
+        57,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength21",
+      "weapon_set": 0,
+      "level_interval": [
+        58,
+        100
+      ],
+      "additional_text": "<b>{<green>{Escolha: +5 Dexterity}}"
+    },
+    {
+      "id": "strength19",
+      "weapon_set": 0,
+      "level_interval": [
+        59,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength20",
+      "weapon_set": 0,
+      "level_interval": [
+        60,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength17",
+      "weapon_set": 0,
+      "level_interval": [
+        61,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "marauder_brute_notable1",
+      "weapon_set": 0,
+      "level_interval": [
+        61,
+        100
+      ]
+    },
+    {
+      "id": "melee54",
+      "weapon_set": 0,
+      "level_interval": [
+        61,
+        100
+      ]
+    },
+    {
+      "id": "melee55",
+      "weapon_set": 0,
+      "level_interval": [
+        62,
+        100
+      ]
+    },
+    {
+      "id": "two_handed1",
+      "weapon_set": 0,
+      "level_interval": [
+        62,
+        100
+      ]
+    },
+    {
+      "id": "two_handed2",
+      "weapon_set": 0,
+      "level_interval": [
+        62,
+        100
+      ]
+    },
+    {
+      "id": "two_handed3",
+      "weapon_set": 0,
+      "level_interval": [
+        62,
+        100
+      ]
+    },
+    {
+      "id": "two_handed4",
+      "weapon_set": 0,
+      "level_interval": [
+        62,
+        100
+      ]
+    },
+    {
+      "id": "two_handed8",
+      "weapon_set": 0,
+      "level_interval": [
+        63,
+        100
+      ]
+    },
+    {
+      "id": "area_attacks20",
+      "weapon_set": 0,
+      "level_interval": [
+        64,
+        100
+      ]
+    },
+    {
+      "id": "area_attacks21",
+      "weapon_set": 0,
+      "level_interval": [
+        64,
+        100
+      ]
+    },
+    {
+      "id": "area_attacks22",
+      "weapon_set": 0,
+      "level_interval": [
+        64,
+        100
+      ]
+    },
+    {
+      "id": "area_attacks28",
+      "weapon_set": 0,
+      "level_interval": [
+        65,
+        100
+      ]
+    },
+    {
+      "id": "armour5",
+      "weapon_set": 0,
+      "level_interval": [
+        66,
+        100
+      ]
+    },
+    {
+      "id": "armour35",
+      "weapon_set": 0,
+      "level_interval": [
+        67,
+        100
+      ]
+    },
+    {
+      "id": "attributes30_",
+      "weapon_set": 0,
+      "level_interval": [
+        68,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity13",
+      "weapon_set": 0,
+      "level_interval": [
+        69,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attack23_",
+      "weapon_set": 0,
+      "level_interval": [
+        70,
+        100
+      ]
+    },
+    {
+      "id": "attack26",
+      "weapon_set": 0,
+      "level_interval": [
+        71,
+        100
+      ]
+    },
+    {
+      "id": "attack30",
+      "weapon_set": 0,
+      "level_interval": [
+        72,
+        100
+      ]
+    },
+    {
+      "id": "attack29",
+      "weapon_set": 0,
+      "level_interval": [
+        73,
+        100
+      ],
+      "additional_text": "Pegar depois do Squire (conta como aliado? testar)."
+    },
+    {
+      "id": "attributes44",
+      "weapon_set": 0,
+      "level_interval": [
+        74,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength78_",
+      "weapon_set": 0,
+      "level_interval": [
+        75,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "armour_and_evasion46",
+      "weapon_set": 0,
+      "level_interval": [
+        76,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion48",
+      "weapon_set": 0,
+      "level_interval": [
+        77,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion55",
+      "weapon_set": 0,
+      "level_interval": [
+        78,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion52",
+      "weapon_set": 0,
+      "level_interval": [
+        79,
+        100
+      ]
+    },
+    {
+      "id": "armour14",
+      "weapon_set": 0,
+      "level_interval": [
+        80,
+        100
+      ]
+    },
+    {
+      "id": "marauder_brute_notable2",
+      "weapon_set": 0,
+      "level_interval": [
+        81,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion47",
+      "weapon_set": 0,
+      "level_interval": [
+        82,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion56_",
+      "weapon_set": 0,
+      "level_interval": [
+        83,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion51",
+      "weapon_set": 0,
+      "level_interval": [
+        84,
+        100
+      ]
+    },
+    {
+      "id": "attributes42",
+      "weapon_set": 0,
+      "level_interval": [
+        85,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "dexterity73",
+      "weapon_set": 0,
+      "level_interval": [
+        86,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes46",
+      "weapon_set": 0,
+      "level_interval": [
+        87,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "armour_and_evasion42_",
+      "weapon_set": 0,
+      "level_interval": [
+        88,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion39",
+      "weapon_set": 0,
+      "level_interval": [
+        89,
+        100
+      ]
+    },
+    {
+      "id": "armour_and_evasion41",
+      "weapon_set": 0,
+      "level_interval": [
+        90,
+        100
+      ]
+    },
+    {
+      "id": "strength15",
+      "weapon_set": 0,
+      "level_interval": [
+        91,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes32",
+      "weapon_set": 0,
+      "level_interval": [
+        92,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes48",
+      "weapon_set": 0,
+      "level_interval": [
+        93,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "strength61_",
+      "weapon_set": 0,
+      "level_interval": [
+        94,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "attributes51",
+      "weapon_set": 0,
+      "level_interval": [
+        95,
+        100
+      ],
+      "additional_text": "<b>{<red>{Escolha: +5 Strength}}"
+    },
+    {
+      "id": "passive_keystone_resolute_technique",
+      "weapon_set": 0,
+      "level_interval": [
+        96,
+        100
+      ],
+      "additional_text": "Opcional, por último: espada tem 5% de crit base."
+    },
+    {
+      "id": "AscendancyDuelist2Start",
+      "level_interval": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist2Small7_",
+      "level_interval": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist2Notable7",
+      "level_interval": [
+        25,
+        100
+      ],
+      "additional_text": "Waves of Justice contra rares/bosses (40 Valour ~20s)."
+    },
+    {
+      "id": "AscendancyDuelist2Small5",
+      "level_interval": [
+        40,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist2Notable5",
+      "level_interval": [
+        40,
+        100
+      ],
+      "additional_text": "Liberator's Chariot: abertura de boss e banner móvel."
+    },
+    {
+      "id": "AscendancyDuelist2Small3",
+      "level_interval": [
+        55,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist2Notable1",
+      "level_interval": [
+        55,
+        100
+      ],
+      "additional_text": "Squire: equipamento e gemas próprias."
+    },
+    {
+      "id": "AscendancyDuelist2Small4",
+      "level_interval": [
+        68,
+        100
+      ]
+    },
+    {
+      "id": "AscendancyDuelist2Notable9",
+      "level_interval": [
+        68,
+        100
+      ],
+      "additional_text": "<b>{Escolha: Crusade of Justice}"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+      "level_interval": [
+        1,
+        21
+      ],
+      "additional_text": "<b>{Clear 1-21.} Da Ready Stance: giro + 5 projéteis. Carrega as Buried Blades da Earthrend.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemChain",
+          "level_interval": [
+            1,
+            21
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            1,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+      "level_interval": [
+        1,
+        40
+      ],
+      "additional_text": "<b>{Boss 1-40 (1 botão).} Parry -> Bloodied Blade: consome o Parried, explode e aplica bleed. Sai no 41 (o Worldcutter precisa do Parried).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutality",
+          "level_interval": [
+            1,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetaliate",
+          "level_interval": [
+            3,
+            9
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetaliateTwo",
+          "level_interval": [
+            10,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombat",
+          "level_interval": [
+            6,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEarthrend",
+      "level_interval": [
+        6,
+        40
+      ],
+      "additional_text": "Da Ready Stance cria uma série de Buried Blades: alvo da Charged Slash (até 21) e do Blade Plunge (14-40).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            6,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemWarBanner",
+      "level_interval": [
+        11,
+        100
+      ],
+      "additional_text": "Aura (30 Spirit, quest do ato 1)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBladePlunge",
+      "level_interval": [
+        14,
+        40
+      ],
+      "additional_text": "<b>{Clear 14-40.} Explode todas as Buried Blades ao terminar de canalizar. Suportes migram p/ o Worldcutter no 41.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityThree",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemHeavySwing",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            14,
+            40
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            14,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemRendingDash",
+      "level_interval": [
+        14,
+        100
+      ],
+      "additional_text": "Mobilidade, cull, Frenzy.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspiration",
+          "level_interval": [
+            41,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemCyclone",
+      "level_interval": [
+        22,
+        100
+      ],
+      "additional_text": "<b>{Clear principal a partir do 22.} Mana Leech sustenta a campanha.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemBurgeonTwo",
+          "level_interval": [
+            22,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemImpactShockwave",
+          "level_interval": [
+            22,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemAttrition",
+      "level_interval": [
+        36,
+        100
+      ],
+      "additional_text": "Boss sem botão: +1% more vs rare/unique por segundo (até 59) + Culling. 30 Spirit (2ª quest de Spirit, ato 3)."
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemWorldcutter",
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "<b>{Boss.} Parry (targe no set 2) -> Worldcutter com 3 stages. Leve mana flask.",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemHeavySwing",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutalityThree",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetaliateTwo",
+          "level_interval": [
+            41,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemHeft",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "Se faltar mana, troque por Efficiency I."
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemRainOfSteel",
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "Burst AoE com 40 Glory (o Knight gera sozinho).",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemBrutality",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExecuteTwo",
+          "level_interval": [
+            52,
+            100
+          ]
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+          "level_interval": [
+            52,
+            100
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "additional_text": "<b>{Set 1:} qualquer espada 2H com bom dano para o nível."
+    },
+    {
+      "inventory_id": "Offhand2",
+      "additional_text": "<b>{Set 2:} só um Targe (mão direita vazia) para o Parry. Pelage (8) > Studded (16) > Crescent (26) > Chiseled (33) > Feathered (37)."
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "additional_text": "Base Armour + Evasion. Gladiator Armour (Glory) ou Dastard Armour (+vida) no fim da campanha."
+    }
+  ]
+}

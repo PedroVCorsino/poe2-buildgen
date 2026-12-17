@@ -1,0 +1,19 @@
+{
+ "variant.full": "Completo",
+ "variant.by_level": "Por Nivel",
+ "variant.tree_only": "Arvore",
+ "node.order": "<b>{{Ordem {order}/{total} · lvl {level}{phase}}}",
+ "node.order_no_level": "<b>{{Ordem {order}/{total}{phase}}}",
+ "node.phase_sep": " · ",
+ "node.class_start": "<b>{{Início do {cls}}}",
+ "node.attr_choice": "<b>{{<{color}>{{Escolha: +5 {attr}}}}}",
+ "asc.paid": "<b>{{Ascendancy {index}/{total} · {trial}º trial}}",
+ "asc.free": "<b>{{Ascendancy · {trial}º trial (grátis)}}",
+ "phase.act1": "Ato 1",
+ "phase.act2": "Ato 2",
+ "phase.act3": "Ato 3",
+ "phase.act4": "Ato 4",
+ "phase.act5_6": "Atos 5-6",
+ "phase.post": "Pós-campanha",
+ "phase.final": "Final"
+}

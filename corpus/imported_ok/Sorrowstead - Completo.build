@@ -1,0 +1,1408 @@
+{
+  "name": "Sorrowstead (Completo)",
+  "author": "Juno + Claude",
+  "description": "Assassin de duas adagas: Whirling Blades aplica Impale, Blade Vortex extrai. Shroud + Blade of Night alimentam Stealth, Ambush e Darkness. Um weapon set só. Sem respec, sem item de endgame.",
+  "ascendancy": "Shadow1",
+  "passives": [
+    {
+      "id": "attack_speed25",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 2 · caminho para Nimble Hands"
+    },
+    {
+      "id": "attack_speed27",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 3 · caminho para Nimble Hands"
+    },
+    {
+      "id": "criticals14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 4 · caminho para Nimble Hands"
+    },
+    {
+      "id": "criticals15",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 5 · caminho para Nimble Hands"
+    },
+    {
+      "id": "shadow_monk_notable1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 6 · 8% Skill Speed e +5 Dex/Int"
+    },
+    {
+      "id": "life_on_kill1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 7 · caminho para Shadewalk"
+    },
+    {
+      "id": "life_on_kill14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 8 · caminho para Shadewalk"
+    },
+    {
+      "id": "life_on_kill2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 9 · caminho para Shadewalk"
+    },
+    {
+      "id": "shadow_monk_notable2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 10 · velocidade de movimento, regen de mana, +5 Dex/Int"
+    },
+    {
+      "id": "energy_shield_recovery4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 10 · Weapon Set 1 · caminho para From the Shadows",
+      "weapon_set": 1
+    },
+    {
+      "id": "lightning42",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 11 · caminho para Weak Points"
+    },
+    {
+      "id": "energy_shield_recovery12",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 12 · Weapon Set 1 · +30% dano de Ambush",
+      "weapon_set": 1
+    },
+    {
+      "id": "lightning41",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 12 · +16% dano após extrair Impale"
+    },
+    {
+      "id": "dexterity3",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 13 · <b>{Escolha: Dexterity} · caminho para Siphon"
+    },
+    {
+      "id": "dexterity8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 14 · <b>{Escolha: Dexterity} · caminho para Siphon"
+    },
+    {
+      "id": "dexterity87",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 15 · <b>{Escolha: Intelligence} · caminho para Siphon"
+    },
+    {
+      "id": "mana_leech7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 16 · caminho para Siphon"
+    },
+    {
+      "id": "mana_leech18",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 17 · mana no kill e +25% mana leech"
+    },
+    {
+      "id": "mana_leech10",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 18 · caminho para Lasting Anguish"
+    },
+    {
+      "id": "dexterity10",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 19 · <b>{Escolha: Intelligence} · caminho para Lasting Anguish"
+    },
+    {
+      "id": "shadow_impale7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 20 · caminho para Lasting Anguish"
+    },
+    {
+      "id": "shadow_impale9",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 21 · caminho para Lasting Anguish"
+    },
+    {
+      "id": "shadow_impale1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 22 · chance de extrair Impale extra"
+    },
+    {
+      "id": "shadow_impale8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 23 · +12% Impale Magnitude"
+    },
+    {
+      "id": "dexterity14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 24 · <b>{Escolha: Dexterity} · caminho para Honed Instincts"
+    },
+    {
+      "id": "evasion_and_energy_shield26",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 25 · Weapon Set 1 · caminho para Mindful Awareness",
+      "weapon_set": 1
+    },
+    {
+      "id": "dexterity15",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 25 · <b>{Escolha: Dexterity} · caminho para Honed Instincts"
+    },
+    {
+      "id": "ranger_huntress_notable2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 26 · attack speed, projectile speed, +10 Dex"
+    },
+    {
+      "id": "attributes66",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 27 · <b>{Escolha: Dexterity} · caminho para Agile Succession"
+    },
+    {
+      "id": "evasion_and_energy_shield35_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 28 · Weapon Set 1 · +24% Evasion (e ES do Spectral Ward)",
+      "weapon_set": 1
+    },
+    {
+      "id": "dexterity39",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 28 · <b>{Escolha: Intelligence} · caminho para Agile Succession"
+    },
+    {
+      "id": "attack_speed57",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 29 · caminho para Agile Succession"
+    },
+    {
+      "id": "attack_speed58",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 30 · caminho para Agile Succession"
+    },
+    {
+      "id": "attack_speed60_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 31 · attack speed e Evasion"
+    },
+    {
+      "id": "intelligence5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 32 · <b>{Escolha: Intelligence} · caminho para Infused Flesh"
+    },
+    {
+      "id": "attributes40",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 33 · <b>{Escolha: Dexterity} · caminho para Infused Flesh"
+    },
+    {
+      "id": "accuracy9",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 34 · Weapon Set 1 · caminho para Blur",
+      "weapon_set": 1
+    },
+    {
+      "id": "intelligence81",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 34 · <b>{Escolha: Dexterity} · caminho para Infused Flesh"
+    },
+    {
+      "id": "life_recoup12",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 35 · caminho para Infused Flesh"
+    },
+    {
+      "id": "life_recoup11",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 36 · caminho para Infused Flesh"
+    },
+    {
+      "id": "life_recoup16",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 37 · +20 vida e recoup"
+    },
+    {
+      "id": "attack_speed46",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 38 · caminho para Careful Planning"
+    },
+    {
+      "id": "attack_speed37",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 39 · 15% Cooldown Recovery (Shroud) e skill speed"
+    },
+    {
+      "id": "dexterity5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 40 · <b>{Escolha: Intelligence} · caminho para Distracted Target"
+    },
+    {
+      "id": "dexterity6",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 41 · <b>{Escolha: Dexterity} · caminho para Distracted Target"
+    },
+    {
+      "id": "attributes28",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 42 · <b>{Escolha: Intelligence} · caminho para Distracted Target"
+    },
+    {
+      "id": "intelligence7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 43 · <b>{Escolha: Dexterity} · caminho para Distracted Target"
+    },
+    {
+      "id": "accuracy18",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 44 · Weapon Set 1 · caminho para Blur",
+      "weapon_set": 1
+    },
+    {
+      "id": "blind18",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 44 · caminho para Distracted Target"
+    },
+    {
+      "id": "blind16",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 45 · caminho para Distracted Target"
+    },
+    {
+      "id": "blind14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 46 · caminho para Distracted Target"
+    },
+    {
+      "id": "blind12",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 47 · +20% Ambush e dano vs Blind"
+    },
+    {
+      "id": "attributes41",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 48 · <b>{Escolha: Intelligence} · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "intelligence25",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 49 · <b>{Escolha: Dexterity} · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "dexterity9",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 50 · <b>{Escolha: Dexterity} · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "accuracy8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 51 · Weapon Set 1 · caminho para Blur",
+      "weapon_set": 1
+    },
+    {
+      "id": "ranger_huntress_notable1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 51 · Weapon Set 1 · velocidade, Evasion, +10 Dex",
+      "weapon_set": 1
+    },
+    {
+      "id": "shadow_stealth24",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 51 · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "shadow_stealth22_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 52 · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "shadow_stealth23_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 53 · caminho para A Debt to Darkness"
+    },
+    {
+      "id": "shadow_stealth6",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 54 · +5 Darkness máxima (+10 no caminho)"
+    },
+    {
+      "id": "mana_regeneration11",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 55 · caminho para Conservative Casting"
+    },
+    {
+      "id": "mana_regeneration8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 56 · caminho para Conservative Casting"
+    },
+    {
+      "id": "mana_regeneration17",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 57 · regen de mana e Mana Cost Efficiency"
+    },
+    {
+      "id": "dexterity40",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 58 · <b>{Escolha: Intelligence} · caminho para Shuriken"
+    },
+    {
+      "id": "dexterity42",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 59 · <b>{Escolha: Intelligence} · caminho para Shuriken"
+    },
+    {
+      "id": "dexterity41",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 60 · <b>{Escolha: Intelligence} · caminho para Shuriken"
+    },
+    {
+      "id": "attributes26",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 61 · <b>{Escolha: Dexterity} · caminho para Shuriken"
+    },
+    {
+      "id": "evasion_and_energy_shield5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 61 · Weapon Set 1 · caminho para Spectral Ward",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack18",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 62 · caminho para Shuriken"
+    },
+    {
+      "id": "evasion_and_energy_shield8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 62 · Weapon Set 1 · caminho para Spectral Ward",
+      "weapon_set": 1
+    },
+    {
+      "id": "evasion_and_energy_shield22",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 62 · Weapon Set 1 · caminho para Spectral Ward",
+      "weapon_set": 1
+    },
+    {
+      "id": "attack8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 63 · caminho para Shuriken"
+    },
+    {
+      "id": "mana_leech19",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 64 · +2 Impales máximos e extração extra"
+    },
+    {
+      "id": "evasion_and_energy_shield11",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 64 · Weapon Set 1 · ES a partir da Evasion da body armour",
+      "weapon_set": 1
+    },
+    {
+      "id": "mana_leech2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 65 · caminho para Honed Blade"
+    },
+    {
+      "id": "accuracy30",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 66 · +50% dano vs raro/único"
+    },
+    {
+      "id": "dexterity59",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 67 · <b>{Escolha: Intelligence} · caminho para Enhanced Reflexes"
+    },
+    {
+      "id": "dexterity106",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 68 · caminho para Enhanced Reflexes"
+    },
+    {
+      "id": "dexterity102",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 69 · caminho para Enhanced Reflexes"
+    },
+    {
+      "id": "dexterity110",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 70 · caminho para Enhanced Reflexes"
+    },
+    {
+      "id": "evasion16",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 71 · caminho para Enhanced Reflexes"
+    },
+    {
+      "id": "evasion32",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 72 · Evasion, Deflection, 8% Dex"
+    },
+    {
+      "id": "evasion26",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 73 · caminho para Beastial Skin"
+    },
+    {
+      "id": "evasion33",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 74 · +100% Evasion da body armour"
+    },
+    {
+      "id": "dexterity7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 75 · <b>{Escolha: Intelligence} · caminho para Vivisection"
+    },
+    {
+      "id": "intelligence67",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 76 · <b>{Escolha: Intelligence} · caminho para Vivisection"
+    },
+    {
+      "id": "attributes12",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 77 · <b>{Escolha: Intelligence} · caminho para Vivisection"
+    },
+    {
+      "id": "shadow_impale11",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 78 · caminho para Vivisection"
+    },
+    {
+      "id": "shadow_impale14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 79 · caminho para Vivisection"
+    },
+    {
+      "id": "shadow_impale16",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 80 · caminho para Vivisection"
+    },
+    {
+      "id": "shadow_impale17_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 81 · caminho para Vivisection"
+    },
+    {
+      "id": "shadow_impale2",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 82 · +5 Impales máximos (+4 no caminho)"
+    },
+    {
+      "id": "shadow_impale20",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 83 · caminho para Torturer's Thrill"
+    },
+    {
+      "id": "shadow_impale21",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 84 · caminho para Torturer's Thrill"
+    },
+    {
+      "id": "shadow_impale22",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 85 · caminho para Torturer's Thrill"
+    },
+    {
+      "id": "shadow_impale5__",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 86 · até +40% Impale Magnitude"
+    },
+    {
+      "id": "dexterity46",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 87 · <b>{Escolha: Intelligence} · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 88 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger11",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 89 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger10_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 90 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger9",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 91 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger13",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 92 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger15",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 93 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger14",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 94 · caminho para Sharpened Storm"
+    },
+    {
+      "id": "dagger18",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Nível 95 · 20% de chance de dobrar projéteis de adaga (WB)"
+    },
+    {
+      "id": "AscendancyShadow1Small6_",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "1ª Ascensão · nível sugerido ~25 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Notable5",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "1ª Ascensão: Prospero's Blade (moedas dos bosses) · nível sugerido ~25 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Small1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "2ª Ascensão · nível sugerido ~40 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Notable1",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "2ª Ascensão: Reaper's Touch (15% more vs raro/único) · nível sugerido ~40 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Small4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "3ª Ascensão · nível sugerido ~58 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Notable4",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "3ª Ascensão: Marked for Death (Assassin's Mark) · nível sugerido ~58 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Small8",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "4ª Ascensão · nível sugerido ~70 [Inferência]"
+    },
+    {
+      "id": "AscendancyShadow1Notable7",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "4ª Ascensão: Into the Shadows (Stealth automático ao levar hit) · nível sugerido ~70 [Inferência]"
+    }
+  ],
+  "skills": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemEtherealKnives",
+      "level_interval": [
+        1,
+        21
+      ],
+      "additional_text": "Clear e Impale até o Whirling Blades · nível 1–21",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetreat",
+          "level_interval": [
+            1,
+            21
+          ],
+          "additional_text": "nível 1–21"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            1,
+            21
+          ],
+          "additional_text": "nível 1–21"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPierce",
+          "level_interval": [
+            1,
+            21
+          ],
+          "additional_text": "nível 1–21"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemFreezingTrap",
+      "level_interval": [
+        1,
+        40
+      ],
+      "additional_text": "Extrator (+1 Impale), Freeze (imobiliza: ativa a Mark) · nível 1–40",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemRearm",
+          "level_interval": [
+            1,
+            40
+          ],
+          "additional_text": "nível 1–40"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemShroud",
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "Stealth + dash + Shade + Blind · nível 1–100",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemConceal",
+          "level_interval": [
+            1,
+            100
+          ],
+          "additional_text": "nível 1–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemExplosiveRetreat",
+          "level_interval": [
+            8,
+            100
+          ],
+          "additional_text": "nível 8–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemResilientShades",
+          "level_interval": [
+            8,
+            49
+          ],
+          "additional_text": "nível 8–49"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemResilientShadesTwo",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuity",
+          "level_interval": [
+            20,
+            34
+          ],
+          "additional_text": "nível 20–34"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+          "level_interval": [
+            35,
+            100
+          ],
+          "additional_text": "nível 35–100"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemDeatheater",
+          "level_interval": [
+            35,
+            100
+          ],
+          "additional_text": "nível 35–100"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBladeOfNight",
+      "level_interval": [
+        6,
+        100
+      ],
+      "additional_text": "Engulf (Grasp of Darkness) + dash de Ambush · nível 6–100",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemPursuit",
+          "level_interval": [
+            6,
+            19
+          ],
+          "additional_text": "nível 6–19"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemPursuitTwo",
+          "level_interval": [
+            20,
+            49
+          ],
+          "additional_text": "nível 20–49"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemPursuitThree",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemImpalingBlade",
+          "level_interval": [
+            6,
+            19
+          ],
+          "additional_text": "nível 6–19"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemImpalingBladeTwo",
+          "level_interval": [
+            20,
+            49
+          ],
+          "additional_text": "nível 20–49"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemImpalingBladeThree",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            8,
+            100
+          ],
+          "additional_text": "nível 8–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            6,
+            34
+          ],
+          "additional_text": "nível 6–34"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+          "level_interval": [
+            35,
+            100
+          ],
+          "additional_text": "nível 35–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombat",
+          "level_interval": [
+            20,
+            49
+          ],
+          "additional_text": "nível 20–49"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemWhirlingBlades",
+      "level_interval": [
+        22,
+        100
+      ],
+      "additional_text": "Impale + clear; Ambush gasta Darkness = +facas · nível 22–100",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetreatTwo",
+          "level_interval": [
+            22,
+            49
+          ],
+          "additional_text": "nível 22–49"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemRetreatThree",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            22,
+            100
+          ],
+          "additional_text": "nível 22–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempo",
+          "level_interval": [
+            22,
+            34
+          ],
+          "additional_text": "nível 22–34"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+          "level_interval": [
+            35,
+            100
+          ],
+          "additional_text": "nível 35–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombat",
+          "level_interval": [
+            22,
+            49
+          ],
+          "additional_text": "nível 22–49"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPhysicalMastery",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemElectrocutionTrap",
+      "level_interval": [
+        31,
+        57
+      ],
+      "additional_text": "Ponte de boss: Impale Electrified até a Charged Dirk · nível 31–57",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gem/SupportGemRearm",
+          "level_interval": [
+            31,
+            57
+          ],
+          "additional_text": "nível 31–57"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemBladeVortex",
+      "level_interval": [
+        41,
+        100
+      ],
+      "additional_text": "Extrai Impales em área (burst, não canal contínuo) · nível 41–100",
+      "support_skills": [
+        {
+          "id": "Metadata/Items/Gems/SupportGemExcision",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "nível 41–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemDurabilityTwo",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "nível 41–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemSoulThief",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "nível 41–100"
+        },
+        {
+          "id": "Metadata/Items/Gem/SupportGemBurgeonTwo",
+          "level_interval": [
+            41,
+            100
+          ],
+          "additional_text": "nível 41–100"
+        },
+        {
+          "id": "Metadata/Items/Gems/SupportGemPhysicalMastery",
+          "level_interval": [
+            50,
+            100
+          ],
+          "additional_text": "nível 50–100"
+        }
+      ]
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemEclipse",
+      "level_interval": [
+        52,
+        100
+      ],
+      "additional_text": "Burst de boss: todo ataque conta como vindo do Stealth · nível 52–100"
+    },
+    {
+      "id": "Metadata/Items/Gem/SkillGemWindDancer",
+      "level_interval": [
+        13,
+        100
+      ],
+      "additional_text": "Spirit 30: +10% more Evasion por estágio (3) e Gale Force · nível 13–100 · mantenha o nível da gema dentro do seu Dex (ver guia)"
+    },
+    {
+      "id": "Metadata/Items/Gems/SkillGemGrimBargain",
+      "level_interval": [
+        58,
+        100
+      ],
+      "additional_text": "Spirit 60 (Ato 5, junto com Wind Dancer): regen de Darkness com crit e Darkness mais forte · nível 58–100"
+    }
+  ],
+  "inventory_slots": [
+    {
+      "inventory_id": "Weapon1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Mão principal (adaga)}\n1: Glass Shank → 5: Crone Knife → 10: Simple Dagger → 16: Skinning Knife → 20: Moon Dagger → 27: Engraved Knife → 33: Obsidian Dagger → 39: Bloodletting Dagger → 45: Mail Breaker → 58: Charged Dirk → 77: Storm Dagger\nCharged Dirk/Storm Dagger: Impales Electrified"
+    },
+    {
+      "inventory_id": "Offhand1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Mão secundária (adaga)}\n1: Glass Shank → 5: Crone Knife → 10: Simple Dagger → 16: Skinning Knife → 20: Moon Dagger → 27: Engraved Knife → 39: Obsidian Dagger → 45: Bloodletting Dagger → 49: Phantom Kris → 76: Spectral Kris\nPhantom/Spectral Kris: +5–7 Darkness máxima"
+    },
+    {
+      "inventory_id": "BodyArmour1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Body (Evasion pura; Spectral Ward converte Evasion em ES)}\n1: Leather Vest → 11: Pathfinder Coat → 16: Shrouded Vest → 25: Rhoahide Coat → 26: Studded Vest → 33: Scout's Vest → 36: Serpentscale Coat → 45: Corsair Vest → 51: Smuggler Coat → 58: Hardleather Coat → 62: Lizardscale Coat → 70: Slipstrike Vest"
+    },
+    {
+      "inventory_id": "Helm1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Helmet (Evasion)}\n1: Shabby Hood → 10: Felt Cap → 16: Lace Hood → 26: Swathed Cap → 33: Hunter Hood → 38: Viper Cap → 45: Corsair Cap → 54: Velvet Cap → 61: Plumed Cap → 70: Desert Cap → 80: Freebooter Cap"
+    },
+    {
+      "inventory_id": "Gloves1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Gloves (Evasion)}\n1: Suede Bracers → 11: Firm Bracers → 16: Bound Bracers → 28: Sectioned Bracers → 33: Spined Bracers → 45: Fine Bracers → 54: Hardened Bracers → 61: Engraved Bracers → 70: Grand Bracers → 80: Polished Bracers"
+    },
+    {
+      "inventory_id": "Boots1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Boots (Evasion, movimento)}\n1: Rawhide Boots → 11: Laced Boots → 16: Embossed Boots → 28: Studded Boots → 33: Lizardscale Boots → 45: Flared Boots → 54: Leatherplate Boots → 61: Embroidered Boots → 70: Cavalry Boots → 80: Drakeskin Boots"
+    },
+    {
+      "inventory_id": "Ring1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Prioridade}\nVida, resistências, Dex/Int, mana"
+    },
+    {
+      "inventory_id": "Ring2",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Prioridade}\nVida, resistências, Dex/Int, mana"
+    },
+    {
+      "inventory_id": "Amulet1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Prioridade}\nVida, Dex/Int, mana regen; +nível de skills se aparecer"
+    },
+    {
+      "inventory_id": "Belt1",
+      "slot_x": 0,
+      "level_interval": [
+        1,
+        100
+      ],
+      "additional_text": "<b>{Prioridade}\nVida, resistências, charges de flask"
+    }
+  ]
+}
