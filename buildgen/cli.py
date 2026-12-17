@@ -804,9 +804,10 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
-    from .cli_iterate import register as register_iteration, register_respec
+    from .cli_iterate import register as register_iteration, register_pob, register_respec
     register_iteration(add)
     register_respec(add)
+    register_pob(add)
     p = add("ingest", cmd_ingest, "rebuild the data snapshot from a Path of Building PoE2 checkout")
     p.add_argument("--pob", required=True, help="path to a PathOfBuilding-PoE2 checkout")
     p.add_argument("--tree-version", default="1_0")

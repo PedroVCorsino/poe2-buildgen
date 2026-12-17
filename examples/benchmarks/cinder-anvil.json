@@ -92,7 +92,11 @@
    ]
   },
   "primary_attribute": "str",
-  "speed_weight": 0.5
+  "speed_weight": 0.5,
+  "pob_items": {
+   "Weapon 1": "Giant Maul",
+   "Body Armour": "Full Plate"
+  }
  },
  "benchmark": {
   "manual": "examples/cinder-anvil/Cinder Anvil - Completo.build"

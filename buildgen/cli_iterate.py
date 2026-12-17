@@ -354,3 +354,76 @@ def register_respec(add) -> None:
     p.add_argument("--free", action="store_true", help="upper bound: respec at every phase")
     p.add_argument("--migrate", action="store_true", help="the character respecs now to the endgame tree")
     p.add_argument("--time", type=float, default=20.0)
+
+
+# ---- PoB headless (step 8, optional) -----------------------------------------------------------
+def cmd_pob(args) -> int:
+    """Evaluate the current tree and the optimizer's damage/defence alternatives in PoB headless."""
+    from .optimize.model import Evaluator, Profile
+    from .optimize.search import build_space, optimize, totals_of
+    from .pob.headless import PobHeadless, PobUnavailable, gem_lines, spearman
+    ws = _ws(args.slug)
+    snap = load_snapshot()
+    spec = ws.spec
+    ir = ws.ir()
+    try:
+        pob = PobHeadless(args.pob)
+    except PobUnavailable as e:
+        print(f"PoB headless not available: {e}", file=sys.stderr)
+        return 2
+    items = dict(x.split("=", 1) for x in args.item) if args.item else (spec.get("profile") or {}).get("pob_items", {})
+    if not items:
+        print("warning: no reference items (--item \"Weapon 1=Giant Maul\" or spec.profile.pob_items): attack DPS "
+              "will be 0", file=sys.stderr)
+    skills = ir.get("skills", [])
+    if args.skill:
+        from .iterate.common import resolve_gem
+        gid = resolve_gem(snap, args.skill, support=False)
+        skill = next((s for s in skills if s["id"] == gid), {"id": gid, "supports": []})
+    else:
+        skill = skills[0] if skills else None
+    if not skill:
+        print("error: the build has no skill; pass --skill", file=sys.stderr)
+        return 2
+    level = args.level
+    pob.setup(level, gem_lines(skill, snap, level), items)
+    asc_name = snap.ascendancies.get(ir.get("ascendancy") or "", {}).get("name") or spec.get("class")
+    asc_ids = [snap.nodes[a["sid"]]["id"] for a in ir["tree"].get("ascendancy", []) if a["sid"] in snap.nodes]
+    trees = {f"v{ws.current()}": [n["sid"] for n in ir["tree"]["nodes"]]}
+    prof = Profile.from_dict(spec.get("profile") or {})
+    cons = spec.get("constraints") or {}
+    space = build_space(snap, spec["class"], prof, snap.ascendancies.get(ir.get("ascendancy") or "", {}).get("name"),
+                        cons.get("banned_nodes"), cons.get("banned_mechanics"), cons.get("allow_keystones"))
+    if args.alternatives:
+        for a in (0.25, 0.5, 0.75):
+            ev = Evaluator(snap, prof, spec["class"], a)
+            trees[f"optimizer alpha {a}"] = sorted(optimize(space, ev, len(trees[f'v{ws.current()}']), level, 3)
+                                                   - {space.start})
+    ev = Evaluator(snap, prof, spec["class"], 0.5)
+    rows = []
+    for name, sids in trees.items():
+        r = pob.evaluate(asc_name, [snap.nodes[x]["id"] for x in sids if x in snap.nodes] + asc_ids, level)
+        t = totals_of(space, sids)
+        rows.append({"tree": name, **r, "damage_proxy": ev.damage(t), "survival_proxy": ev.survival(t, level)})
+    lines = [f"PoB headless at level {level}, main skill {skill and snap.gems[skill['id']]['name']}, items {items} "
+             f"(startup {pob.startup_seconds:.1f}s):"]
+    for r in rows:
+        lines.append(f"  {r['tree']}: DPS {r['dps']:.0f}, life {r['life']:.0f}, armour {r['armour']:.0f}, "
+                     f"EHP {r['ehp']:.0f} | model: damage {r['damage_proxy']:.2f}, survival {r['survival_proxy']:.0f} "
+                     f"({r['ms']:.0f} ms)")
+    if len(rows) >= 3:
+        lines.append(f"  rank agreement (Spearman): damage {spearman([r['damage_proxy'] for r in rows], [r['dps'] for r in rows]):+.2f}, "
+                     f"defence {spearman([r['survival_proxy'] for r in rows], [r['ehp'] for r in rows]):+.2f}")
+    lines.append("  PoB numbers use its default configuration and plain reference items: compare trees, not builds.")
+    _out(args, {"rows": rows, "startup_seconds": pob.startup_seconds}, "\n".join(lines))
+    return 0
+
+
+def register_pob(add) -> None:
+    p = add("pob", cmd_pob, "optional: evaluate the tree in Path of Building headless (needs lupa + a PoB checkout)")
+    p.add_argument("slug")
+    p.add_argument("--pob", help="PathOfBuilding-PoE2 checkout (default: env POB_PATH)")
+    p.add_argument("--skill", help="main skill (default: the first skill of the build)")
+    p.add_argument("--level", type=int, default=90)
+    p.add_argument("--item", action="append", help='reference item base per slot, e.g. "Weapon 1=Giant Maul"')
+    p.add_argument("--alternatives", action="store_true", help="also evaluate optimizer trees at 3 damage weights")

@@ -13,7 +13,7 @@ judgment in a file the CLI validates. Outputs are:
 - `.build` files for the in-game Build Planner (`Documents/My Games/Path of Exile 2/BuildPlanner/`)
 - a guide in Markdown: tables generated from the build + prose you write in slots
 
-## Status of this version (0.7.0) — read before promising anything
+## Status of this version (0.8.0) — read before promising anything
 
 | Capability | Status |
 |---|---|
@@ -27,6 +27,7 @@ judgment in a file the CLI validates. Outputs are:
 | Discovery / recommendation (S1a), brief (S1) | ❌ not yet |
 | Tree optimizer (S4), level sequencing (S5), attribute choices; horizons `full` and `endgame`, respec `none` | ✅ heuristic model — see `docs/optimizer.md` for limits |
 | Respec plans (eras, gold cost, auto levels, migration), horizon `campaign` | ✅ heuristic (`docs/respec.md`) |
+| Path of Building headless as an optional check of finalists (`pob`) | ✅ optional: lupa + a PoB checkout (`docs/pob-headless.md`) |
 | Ascendancy node choice (optimizer) | ❌ not yet: choose with the user, write `tree.ascendancy` |
 | Gem rules: support compatibility, unlock level by tier, weapons, families, limits, Spirit | ✅ (`docs/gems.md`) |
 | Support ranking (shortlist) and profile hints from gems | ✅ heuristic — most real choices are "mechanic" supports the ranker does not score |
@@ -90,6 +91,7 @@ If it fails, stop and report the failing check to the user.
 | `bisect <slug>` / `bisect <slug> --report "A=ok,B=fail"` | Find what makes the game refuse a `.build` |
 | `respec-plan <slug> [--at N] [--auto 1\|2] [--free] [--migrate]` | Gain × gold of respec plans vs none (writes nothing) |
 | `optimize <slug> --migrate` | Respec the character now to the endgame tree (2 eras) |
+| `pob <slug> [--alternatives] [--skill X] [--item "Weapon 1=Base"]` | Optional: PoB headless numbers for the tree (needs POB_PATH + lupa) |
 | `mechanics [term]` | Mechanics confirmed/refuted in game (`knowledge/mechanics.json`) |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
