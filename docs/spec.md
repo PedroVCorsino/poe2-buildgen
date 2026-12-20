@@ -15,7 +15,9 @@ Each workspace has `builds/<slug>/spec.json`. Create it with `new … --spec fil
   "constraints": {
     "banned_mechanics": ["totem"],    // drops passives that mention Totem(s), Trap(s), Mine(s), Minion(s)…
     "banned_nodes": [],               // stringIds or names
-    "required_nodes": [],             // always taken (e.g. a notable the user insists on)
+    "required_nodes": [],             // stringIds or names; always taken (e.g. a notable the user insists on).
+                                      // An unknown name, a required node the constraints exclude, or one that
+                                      // does not fit in the budget stops `optimize` with an error.
     "allow_keystones": []             // keystones are never taken unless listed here
   },
   "profile": { … see below … }

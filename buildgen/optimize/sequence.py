@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from ..buildfile.locale import Locale
 from .model import (ARCHETYPE_ALPHA, Evaluator, Profile, add_into, level_for_point, level_for_weapon_set_point,
                     load_model, phase_key, points_at_level, weapon_set_points_at_level)
-from .search import (SearchSpace, _bfs_paths, _path, build_space, greedy_fill, optimize, totals_of,
+from .search import (SearchSpace, _bfs_paths, _path, build_space, check_required, greedy_fill, optimize, totals_of,
                      with_stability)
 
 # Stability presets (mu per changed node, in units of the model score; see docs/iteration.md).
@@ -346,6 +346,7 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
         for c in cands:
             c["combined"] = c["end"]
     best = max(cands, key=lambda c: (c["combined"], -abs(c["alpha"] - a0)))
+    check_required(space, best["nodes"], budget)
     attrs = choose_attributes(space, ev0, best["order"], fixed=locked_attrs or {},
                               preferred=(prior or {}).get("attrs") or {})
     # Weapon set points: extra nodes that only count while that weapon set is active.
