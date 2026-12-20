@@ -11,11 +11,15 @@ Rules (each finding: severity, slot, code, message, excerpt):
 * no_label (warning): a slot with numbers but no F/I/T label at all.
 * removed_node / removed_gem (error): prose names a passive or gem the previous version had and this one
   removed (after an iteration the text must follow the build). stale_note is an error in the same case.
+  Not raised when the sentence says the thing left the build ("removi X", "X saiu", "no lugar do X",
+  "X was dropped", "instead of X"): telling the player what was removed is following the build.
 * unknown_gem / unknown_node (warning): prose names a gem or notable/keystone that is not in the build
-  (allowed in the 'optional' slot, and when the unit is labelled T: a test or plan B).
+  (allowed in the 'optional' slot, when the unit is labelled T: a test or plan B, and in a removal sentence).
 * unknown_slot (warning): a prose file that matches no slot (typo in the file name).
 * stale_note (warning): a skill note in ir.json (it goes into the .build comments) names a passive the tree
   no longer has — typical after an iteration.
+* close_tag (warning): a note in ir.json has an HTML-style closing tag (``<b>{x}</b>``). The in-game markup has
+  no closing tags; write ``<b>{x}``.
 
 The lint never rewrites prose; the agent fixes and re-renders.
 """
@@ -29,6 +33,13 @@ from .render import REQUIRED_SLOTS, SLOT_IDS, GuideInput, GuideRenderer
 
 LABEL_RE = re.compile(r"(\(\s*[FIT](\s*/\s*[FIT])*\s*\)|\*\*[FIT](/[FIT])*\*\*|\[[FIT]\])")
 NUM_RE = re.compile(r"(?<![\w.])[+\-−]?(\d+(?:[.,]\d+)?)(\s?%)?(?![\w])")
+# A sentence that says something left the build: "removi X", "X saiu", "no lugar do X", "X was dropped".
+REMOVAL_RE = re.compile(
+    r"\b(remov\w*|tire[ia]\w*|tiramos|tirad[oa]s?|sai|saiu|saem|sa[ií]ram|sair|saindo|troquei|trocad[oa]s?|"
+    r"substitu\w*|cortei|cortad[oa]s?|no lugar d[oae]s?|em vez d[oae]s?|dropped|drop|replaced?|replacing|"
+    r"swapped|cut|instead of)\b", re.IGNORECASE)
+SENTENCE_RE = re.compile(r"[^.!?;]+[.!?;]*")
+CLOSE_TAG_RE = re.compile(r"</[a-z]+>")
 PLACEHOLDER_RE = re.compile(r"(\bTODO\b|\{\{|\}\}|<!--\s*(PROSE|GEN))")
 
 
@@ -56,6 +67,14 @@ def numbers_in(text: str) -> set[str]:
         n = _norm(m.group(1))
         out.add(n + "%" if m.group(2) else n)
     return out
+
+
+def removal_context(unit: str, pos: int) -> bool:
+    """True if the sentence of ``unit`` that contains position ``pos`` says something was removed."""
+    for m in SENTENCE_RE.finditer(unit):
+        if m.start() <= pos < m.end():
+            return bool(REMOVAL_RE.search(m.group(0)))
+    return False
 
 
 def _units(text: str) -> list[str]:
@@ -171,6 +190,8 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
             if slot == "optional" or re.search(r"\*\*T\*\*|\(T\)|\[T\]", unit) or re.search(r"\bv\d+\b", unit):
                 continue
             for m in gem_re.finditer(unit):
+                if removal_context(unit, m.start()):
+                    continue
                 if gem_names[m.group(1)] & gi.removed and not (gem_names[m.group(1)] & build_gems):
                     out.append(LintFinding("error", slot, "removed_gem",
                                            f"mentions gem '{m.group(1)}', removed in this version: update the text",
@@ -182,6 +203,8 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
                                            f"mentions gem '{m.group(1)}', which is not in the build",
                                            unit.strip()[:160]))
             for m in node_re.finditer(unit):
+                if removal_context(unit, m.start()):
+                    continue
                 if node_names[m.group(1)] & gi.removed and not (node_names[m.group(1)] & build_nodes):
                     out.append(LintFinding("error", slot, "removed_node",
                                            f"mentions passive '{m.group(1)}', removed in this version: update the text",
@@ -202,6 +225,15 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
                                        "ir:skills", "stale_note",
                                        f"the note of {gi.snap.gems.get(s['id'], {}).get('name', s['id'])} mentions "
                                        f"passive '{m.group(1)}', which is not allocated", (s.get("note") or "")[:160]))
+    # HTML-style closers in IR notes: they are not in-game markup and used to leak into the guide as "</b>".
+    for where, items in (("ir:skills", gi.ir.get("skills", [])), ("ir:gear", gi.ir.get("gear", []))):
+        for it in items:
+            notes = [it.get("note") or ""] + [sp.get("note") or "" for sp in it.get("supports", [])]
+            for note in notes:
+                if CLOSE_TAG_RE.search(note):
+                    out.append(LintFinding("warning", where, "close_tag",
+                                           f"note has '{CLOSE_TAG_RE.search(note).group(0)}': the in-game markup has "
+                                           f"no closing tags, write <b>{{x}} without </b>", note[:160]))
     return out
 
 

@@ -14,7 +14,7 @@ Labels: **F** = fact from the spec/data, **T** = observed in game, **H** = hypot
   - meta gems are **not supported** by the planner
 - `inventory_slots`: `{inventory_id, slot_x?, slot_y?, level_interval?, unique_name?, additional_text?}`
 - `level_interval`: `[min, max]` or a single number
-- Rich text in `additional_text`: `<b>{…}`, `<i>{…}`, `<red>{…}`, `<green>{…}`, `<rgb(r,g,b)>{…}` …
+- Rich text in `additional_text`: `<b>{…}`, `<i>{…}`, `<red>{…}`, `<green>{…}`, `<rgb(r,g,b)>{…}` … There are no closing tags: write `<b>{x}`, never `<b>{x}</b>` (`guide` lint warns with `close_tag`).
   Stray `{` `}` inside text break the markup.
 - No limits or validation rules are documented.
 
