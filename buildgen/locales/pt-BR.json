@@ -21,6 +21,7 @@
  "guide.title": "{name} — {cls} {asc} · PoE2 1.0",
  "guide.source": "> Gerado pelo poe2-buildgen a partir dos dados do Path of Building PoE2 (snapshot `{snapshot}`), versão v{version} da build. Tabelas, níveis e somas saem do mesmo IR que gera os `.build`.",
  "guide.legend": "> **F** = está nos dados · **I** = estimativa/inferência · **T** = só testando no jogo.",
+ "guide.names_note": "> Nomes de skills, suportes, passivas e ascendência estão como aparecem no cliente do jogo em {lang} (tabela de nomes do gerador). Os efeitos das passivas ficam em inglês. Os `.build` não mudam: o jogo mostra os nomes no idioma dele.",
  "guide.h.how_it_works": "Como a build funciona",
  "guide.h.ascendancy": "Ascendancy — {asc}",
  "guide.h.skills": "Skills, suportes e controle",

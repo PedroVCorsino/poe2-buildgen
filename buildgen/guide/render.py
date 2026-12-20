@@ -23,6 +23,7 @@ from ..data import Snapshot
 from ..gems.profile import requirements_from_gems
 from ..optimize.model import Profile, load_model, node_features, phase_key
 from ..stats.coverage import totals
+from .names import Names
 
 ATTR_NAMES = {"Strength": "str", "Dexterity": "dex", "Intelligence": "int"}
 ATTR_SHORT = {"str": "Str", "dex": "Dex", "int": "Int"}
@@ -100,6 +101,8 @@ class GuideInput:
     locale_dir: Path | None = None
     revisions: list = field(default_factory=list)       # applied feedback entries (feedback.json)
     removed: set = field(default_factory=set)           # passives/gems the previous version had and this one lacks
+    names: str = "en"                                   # language of skill/passive/ascendancy names (guide.names)
+    names_dir: Path | None = None                       # workspace dir with names.<lang>.json overrides
 
 
 def load_prose(prose_dir: Path) -> dict:
@@ -120,13 +123,17 @@ class GuideRenderer:
         self.asc_id = self.ir.get("ascendancy")
         self.asc = self.snap.ascendancies.get(self.asc_id or "", {})
         self.cls_name = self.asc.get("class") or self.ir["meta"].get("class") or ""
+        self.names = Names(gi.names, gi.names_dir)
+        self.cls_label = self.names.cls(self.cls_name)
+        self.asc_label = self.names.ascendancy(self.asc["name"]) if self.asc.get("name") else ""
 
     # ---- helpers -------------------------------------------------------------------------------
     def t(self, key: str, **kw) -> str:
         return self.loc.t("guide." + key, **kw)
 
     def node_name(self, sid: str) -> str:
-        return (self.snap.nodes.get(sid) or {}).get("name") or sid
+        en = (self.snap.nodes.get(sid) or {}).get("name")
+        return self.names.passive(en) if en else sid
 
     def node_effect(self, sid: str) -> str:
         n = self.snap.nodes.get(sid) or {}
@@ -136,7 +143,8 @@ class GuideRenderer:
         return (self.snap.nodes.get(sid) or {}).get("kind") in ("notable", "keystone")
 
     def gem_name(self, gid: str) -> str:
-        return (self.snap.gems.get(gid) or {}).get("name") or gid
+        en = (self.snap.gems.get(gid) or {}).get("name")
+        return self.names.gem(en) if en else gid
 
     def node_level(self, i: int, n: dict) -> int:
         return int(n.get("level") or (i + 2))
@@ -165,12 +173,13 @@ class GuideRenderer:
     # ---- sections ------------------------------------------------------------------------------
     def header(self) -> list[str]:
         meta = self.ir["meta"]
-        title = self.t("title", name=meta["name"], cls=self.cls_name, asc=self.asc.get("name") or "-")
+        title = self.t("title", name=meta["name"], cls=self.cls_label, asc=self.asc_label or "-")
         lines = [f"# {title}", ""]
         lines += self.prose("summary")
         lines += self.gen("source", [self.t("source", snapshot=meta.get("snapshot", "?"),
                                            version=meta.get("version", 1)), "",
-                                     self.t("legend")])
+                                     self.t("legend")]
+                                    + (["", self.t("names_note", lang=self.names.lang)] if self.names.active else []))
         return lines + ["---", ""]
 
     def how_it_works(self) -> list[str]:
@@ -195,7 +204,7 @@ class GuideRenderer:
                 effects.append(f"{name}: {self.node_effect(e['sid'])}")
             lvl = trial_levels[trial - 1] if trial - 1 < len(trial_levels) else "?"
             rows.append([self.t("trial", n=trial, level=lvl), ", ".join(names), _cell(" · ".join(effects))])
-        lines = [f"## {self.t('h.ascendancy', asc=self.asc.get('name') or self.asc_id)}", ""]
+        lines = [f"## {self.t('h.ascendancy', asc=self.asc_label or self.asc_id)}", ""]
         lines += self.gen("ascendancy", _table([self.t("col.trial"), self.t("col.nodes"), self.t("col.effect_f")],
                                                rows))
         return lines + self.prose("ascendancy") + ["---", ""]

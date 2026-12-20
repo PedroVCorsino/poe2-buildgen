@@ -14,6 +14,11 @@ Rules (each finding: severity, slot, code, message, excerpt):
 * unknown_gem / unknown_node (warning): prose names a gem or notable/keystone that is not in the build
   (allowed in the 'optional' slot, and when the unit is labelled T: a test or plan B).
 * unknown_slot (warning): a prose file that matches no slot (typo in the file name).
+* untranslated_name (warning): the guide uses another language for names (``meta.names``) and the name table
+  has no entry for a skill, support, passive or ascendancy of this build, so it stays in English. Add it to the
+  table (``buildgen/locales/names/<lang>.json``, or ``builds/<slug>/locales/names.<lang>.json``).
+* english_name (warning): with translated names, prose still uses the English name of a gem or passive of the
+  build that the table translates (the player will not find it on screen).
 * stale_note (warning): a skill note in ir.json (it goes into the .build comments) names a passive the tree
   no longer has — typical after an iteration.
 
@@ -64,7 +69,8 @@ def _units(text: str) -> list[str]:
 
 def generated_corpus(gi: GuideInput) -> str:
     """Everything the guide states from data: rendered tables (without prose) + texts of this build's nodes/gems."""
-    bare = GuideInput(gi.ir, gi.snap, gi.lang, {}, gi.profile, gi.files, gi.validation, gi.locale_dir)
+    bare = GuideInput(gi.ir, gi.snap, gi.lang, {}, gi.profile, gi.files, gi.validation, gi.locale_dir,
+                      names=gi.names, names_dir=gi.names_dir)
     r = GuideRenderer(bare)
     parts = [r.render()]
     snap = gi.snap
@@ -194,6 +200,7 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
                                            unit.strip()[:160]))
         if has_numbers and not has_label:
             out.append(LintFinding("warning", slot, "no_label", "slot has numbers but no F/I/T label"))
+    out += _name_findings(gi, build_gems, build_nodes)
     # Notes inside the IR (they go into the .build comments) that name passives the tree no longer has.
     for s in gi.ir.get("skills", []):
         for m in node_re.finditer(s.get("note") or ""):
@@ -202,6 +209,44 @@ def lint_prose(gi: GuideInput) -> list[LintFinding]:
                                        "ir:skills", "stale_note",
                                        f"the note of {gi.snap.gems.get(s['id'], {}).get('name', s['id'])} mentions "
                                        f"passive '{m.group(1)}', which is not allocated", (s.get("note") or "")[:160]))
+    return out
+
+
+def _name_findings(gi: GuideInput, build_gems: set, build_nodes: set) -> list[LintFinding]:
+    """Findings about translated names (only when ``gi.names`` is not English)."""
+    if (gi.names or "en") == "en":
+        return []
+    renderer = GuideRenderer(GuideInput(gi.ir, gi.snap, gi.lang, {}, gi.profile, gi.files, gi.validation,
+                                        gi.locale_dir, names=gi.names, names_dir=gi.names_dir))
+    renderer.render()
+    out = []
+    labels = {"classes": "class", "ascendancies": "ascendancy", "gems": "gem", "passives": "passive"}
+    for kind, missing in renderer.names.missing.items():
+        if missing:
+            out.append(LintFinding("warning", "names", "untranslated_name",
+                                   f"{len(missing)} {labels[kind]} name(s) with no {gi.names} entry stay in English; "
+                                   f"add them to the name table (buildgen/locales/names/{gi.names}.json or "
+                                   f"builds/<slug>/locales/names.{gi.names}.json)", "; ".join(sorted(missing))))
+    # English names of this build's gems/notables that the table translates, still used in prose
+    table = renderer.names.table
+    english = {}
+    for gid in build_gems:
+        en = (gi.snap.gems.get(gid) or {}).get("name")
+        if en in table["gems"] and table["gems"][en] != en and len(en) >= 5:
+            english[en] = table["gems"][en]
+    for sid in build_nodes:
+        node = gi.snap.nodes.get(sid) or {}
+        en = node.get("name")
+        if node.get("kind") in ("notable", "keystone") and en in table["passives"] and table["passives"][en] != en:
+            english[en] = table["passives"][en]
+    if english:
+        rx = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(english, key=len, reverse=True)) + r")\b")
+        for slot, text in gi.prose.items():
+            for unit in _units(text):
+                for m in rx.finditer(unit):
+                    out.append(LintFinding("warning", slot, "english_name",
+                                           f"'{m.group(1)}' is shown as '{english[m.group(1)]}' in this guide: "
+                                           f"use that name", unit.strip()[:160]))
     return out
 
 
