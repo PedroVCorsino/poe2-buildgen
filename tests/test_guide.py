@@ -37,6 +37,18 @@ class GuideTest(unittest.TestCase):
     def test_markup(self):
         self.assertEqual(strip_markup("<b>{Set 1: <red>{martelo}} x"), "**Set 1: martelo** x")
 
+    def test_markup_drops_html_closing_tags(self):
+        # hand-written <b>{x}</b> used to leave "</b>" in the guide
+        self.assertEqual(strip_markup("<b>{Set 1: martelo 2H}</b> com dano"), "**Set 1: martelo 2H** com dano")
+        self.assertEqual(strip_markup("<b>{a}</b> <red>{b}</red>"), "**a** b")
+        ir = json.loads(json.dumps(self.ir))
+        ir["gear"] = [{"inventory_id": "Weapon1", "note": "<b>{Set 1: martelo 2H}</b> com dano"}]
+        text = render_guide(GuideInput(ir, self.snap, "pt-BR", self.prose))
+        self.assertIn("**Set 1: martelo 2H** com dano", text)
+        self.assertNotIn("</b>", text)
+        codes = {(f.slot, f.code) for f in lint_prose(GuideInput(ir, self.snap, "pt-BR", self.prose))}
+        self.assertIn(("ir:gear", "close_tag"), codes)
+
     def test_missing_prose_is_visible_and_fails_lint(self):
         text = render_guide(self.gi({}))
         self.assertIn("**TODO (summary)**", text)
@@ -81,6 +93,26 @@ class GuideTest(unittest.TestCase):
         codes = {(f.slot, f.code) for f in lint_prose(gi)}
         self.assertIn(("summary", "removed_node"), codes)
         self.assertIn(("ir:skills", "stale_note"), codes)
+
+    def test_removed_gem_named_as_removed_is_allowed(self):
+        gem = next(s for s in self.ir["skills"] if s.get("supports"))
+        name = self.snap.gems[gem["id"]]["name"]
+        ir = json.loads(json.dumps(self.ir))
+        ir["skills"] = [s for s in ir["skills"] if s["id"] != gem["id"]]
+        removed = {gem["id"]}
+
+        def codes(line):
+            prose = {**self.prose, "rotation": self.prose["rotation"] + "\n" + line}
+            return [(f.slot, f.code) for f in lint_prose(GuideInput(ir, self.snap, "pt-BR", prose, removed=removed))
+                    if f.slot == "rotation" and f.code in ("removed_gem", "unknown_gem") and f.excerpt == line]
+
+        self.assertEqual(codes(f"- Use {name} no boss."), [("rotation", "removed_gem")])
+        for line in (f"- Removi o {name} porque você não usava.", f"- O {name} saiu da build.",
+                     f"- A fissura entra no lugar do {name}.", f"- {name} was dropped.",
+                     f"- Use a fissura em vez do {name}."):
+            self.assertEqual(codes(line), [], line)
+        # the removal word only covers its own sentence
+        self.assertEqual(codes(f"- Removi o Sunder. Use {name} no boss."), [("rotation", "removed_gem")])
 
 
 class ReviewTest(unittest.TestCase):

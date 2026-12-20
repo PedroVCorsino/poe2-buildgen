@@ -50,8 +50,15 @@ GEN_END = "<!-- /GEN -->"
 TODO_MARK = "> **TODO ({slot})** — {text}"
 
 
+CLOSE_TAG_RE = re.compile(r"</[a-z]+>")
+
+
 def strip_markup(text: str) -> str:
-    """In-game markup to Markdown: <b>{x} -> **x**, <red>{x} -> x (nested allowed)."""
+    """In-game markup to Markdown: <b>{x} -> **x**, <red>{x} -> x (nested allowed).
+
+    The in-game markup has no closing tags. HTML-style closers written by hand (``<b>{x}</b>``) are dropped,
+    so they do not leak into the guide."""
+    text = CLOSE_TAG_RE.sub("", text)
     prev = None
     while prev != text:
         prev = text
