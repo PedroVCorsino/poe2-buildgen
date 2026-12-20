@@ -69,6 +69,10 @@ write. Call it after every step. The stages, in order:
    `ascendancy <slug> --set "A, B, …"` (allocation order = trial order). Path nodes you leave out (small
    passives, Smith's Masterwork…) are inserted before the node that needs them and printed: tell the user,
    since they count toward the 8 points. An ambiguous path or an unknown name is refused and nothing is written.
+   Build the skill set as a **progression**: at no level more than 9 skills (the limit `gems check` enforces).
+   A new skill enters by taking a button and a level range from one that leaves (e.g. LT+RT: Perfect Strike 14–30 →
+   Sunder 31–51 → Hammer of the Gods 52+), and the guide says which one leaves for which. Skills to try are not put
+   in the `.build`: list them in the guide's optional section with the skill to drop for each.
 5. **Files (S7/S8).** `render <slug>` → `.build` files + validation. Fix every error.
 6. **Guide (S9).** Write the prose slots (`docs/guide-style.md`), `guide <slug>` until the lint is clean.
 7. **Review (S10).** `review <slug>`; a subagent with `prompts/roles/reviewer.md` reviews `review_packet.md` (or you,
