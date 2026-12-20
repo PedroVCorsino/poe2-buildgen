@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import zipfile
@@ -71,6 +72,12 @@ def cmd_selftest(args) -> int:
         checks.append(("guide", not lint and same,
                        "example guide renders identically and its prose lints clean" if not lint and same else
                        f"{len(lint)} lint finding(s); identical render: {same}"))
+    from .workspace.workspace import HOME_ENV, builds_dir
+    bd = builds_dir()
+    checks.append(("builds dir", not bd.exists() or bd.is_dir(),
+                   f"{bd}" + (f" (from {HOME_ENV})" if os.environ.get(HOME_ENV, "").strip() else
+                              f" (default; set {HOME_ENV} to keep workspaces elsewhere)")
+                   + ("" if not bd.exists() or bd.is_dir() else " — exists and is not a directory")))
     ok = all(c[1] for c in checks)
     text = "\n".join(f"[{'ok' if c[1] else 'FAIL'}] {c[0]}: {c[2]}" for c in checks)
     _out(args, {"ok": ok, "version": __version__, "checks": [{"name": c[0], "ok": c[1], "detail": c[2]} for c in checks]},
@@ -721,9 +728,9 @@ def _next_after_render(slug, ws, v, vdir) -> dict:
 
 
 def cmd_next(args) -> int:
-    from .workspace.workspace import Workspace
+    from .workspace.workspace import Workspace, builds_dir
     ws = Workspace(args.slug)
-    disc = ROOT / "builds" / "_discovery" / args.slug / "preferences.json"
+    disc = builds_dir() / "_discovery" / args.slug / "preferences.json"
     if not ws.exists() and disc.exists():
         p = json.loads(disc.read_text(encoding="utf-8"))
         if p.get("last_recommendation"):

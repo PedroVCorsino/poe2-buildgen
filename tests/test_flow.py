@@ -4,10 +4,12 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import shutil
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -26,10 +28,14 @@ def run(*argv) -> tuple[int, str]:
 
 class FlowTest(unittest.TestCase):
     def setUp(self):
-        for p in (ROOT / "builds" / SLUG, ROOT / "builds" / "_discovery" / SLUG):
-            shutil.rmtree(p, ignore_errors=True)
+        # workspaces go to a temporary BUILDGEN_HOME, never to the repo's builds/
+        self._tmp = tempfile.TemporaryDirectory()
+        self._env = mock.patch.dict(os.environ, {"BUILDGEN_HOME": self._tmp.name})
+        self._env.start()
 
-    tearDown = setUp
+    def tearDown(self):
+        self._env.stop()
+        self._tmp.cleanup()
 
     def test_flow(self):
         self.assertEqual(run("discover", SLUG, "init", "--request", "tank que bate forte")[0], 0)

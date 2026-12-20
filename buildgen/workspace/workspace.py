@@ -1,6 +1,6 @@
 """One versioned workspace per build::
 
-    builds/<slug>/
+    <builds dir>/<slug>/     (``builds/`` in the repo, or ``$BUILDGEN_HOME`` when set)
       spec.json          what was asked (grows with the later pipeline stages)
       locks.json         accepted decisions a regeneration must not undo
       feedback.json      structured feedback log
@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -25,7 +26,18 @@ from ..model.ir import load_ir, save_ir, validate_ir
 from ..validate.checks import validate_build
 from .stages import Stage, StageCache
 
-BUILDS_DIR = ROOT / "builds"
+BUILDS_DIR = ROOT / "builds"          # default when BUILDGEN_HOME is not set
+HOME_ENV = "BUILDGEN_HOME"
+
+
+def builds_dir() -> Path:
+    """Where workspaces live: ``$BUILDGEN_HOME`` when set (``~`` expanded, relative to the
+    current directory), otherwise ``builds/`` in the repository. Read on every call, so the
+    variable can point outside the clone (e.g. a folder that outlives it)."""
+    home = os.environ.get(HOME_ENV, "").strip()
+    if not home:
+        return BUILDS_DIR
+    return Path(home).expanduser().resolve()
 CORPUS_DIR = ROOT / "corpus" / "imported_ok"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-]{0,63}$")
 
@@ -42,15 +54,15 @@ def slugify(name: str) -> str:
 
 
 class Workspace:
-    def __init__(self, slug: str, root: Path = BUILDS_DIR):
+    def __init__(self, slug: str, root: Path | None = None):
         if not SLUG_RE.match(slug):
             raise WorkspaceError(f"invalid slug '{slug}': use lowercase letters, digits and '-'")
         self.slug = slug
-        self.path = root / slug
+        self.path = (root if root is not None else builds_dir()) / slug
 
     # ---- creation ------------------------------------------------------------------------
     @classmethod
-    def create(cls, slug: str, spec: dict, root: Path = BUILDS_DIR) -> "Workspace":
+    def create(cls, slug: str, spec: dict, root: Path | None = None) -> "Workspace":
         ws = cls(slug, root)
         if ws.path.exists():
             raise WorkspaceError(f"workspace {ws.path} already exists")
@@ -585,5 +597,5 @@ def diff_versions(old: dict, new: dict, context: dict | None = None) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def remove_workspace(slug: str, root: Path = BUILDS_DIR) -> None:
-    shutil.rmtree(root / slug)
+def remove_workspace(slug: str, root: Path | None = None) -> None:
+    shutil.rmtree((root if root is not None else builds_dir()) / slug)
