@@ -649,6 +649,87 @@ def register_discover_eval(add) -> None:
 
 
 # ---- ascendancy passives ------------------------------------------------------------------------
+def asc_path_order(snap, asc: dict, names: list[str]) -> tuple[list[str], list[str]]:
+    """Resolve ``names`` (names or sids, in allocation order) to a connected allocation order.
+
+    Every node must connect to the ascendancy start or to a node allocated before it. When a chosen
+    node does not, the unique shortest path to it is inserted before it (e.g. Smith's Masterwork
+    before Tantalum Alloy). Returns (order, added): the full order and the sids that were inserted.
+    Raises ValueError, with a message for the user, when a name is unknown, ambiguous or unreachable.
+    Names shared by several nodes (small passives) resolve to the one the path reaches first.
+    """
+    name = asc["name"]
+    nodes = {sid: n for sid, n in snap.nodes.items() if n.get("ascendancy") == name}
+    by_id = snap.nodes_by_id
+
+    def neighbours(sid: str) -> set[str]:
+        return {by_id[e]["sid"] for e in snap.nodes[sid]["edges"]
+                if e in by_id and (by_id[e]["sid"] in nodes or by_id[e]["sid"] == asc["start"])}
+
+    by_name: dict[str, list[str]] = {}
+    for sid, n in nodes.items():
+        if n["kind"] != "ascendancy_start":
+            by_name.setdefault(n["name"].lower(), []).append(sid)
+
+    def paths_to(target: str, allocated: set[str]) -> list[list[str]]:
+        """All shortest paths of new nodes ending at target; intermediates are never choice options."""
+        dist = {s: 0 for s in allocated}
+        parents: dict[str, list[str]] = {}
+        frontier = list(allocated)
+        while frontier and target not in dist:
+            nxt = []
+            for u in frontier:
+                if u != target and u not in allocated and nodes.get(u, {}).get("isMultipleChoiceOption"):
+                    continue
+                for v in neighbours(u):
+                    if v not in dist:
+                        dist[v] = dist[u] + 1
+                        parents[v] = [u]
+                        nxt.append(v)
+                    elif dist[v] == dist[u] + 1 and u not in parents[v]:
+                        parents[v].append(u)
+            frontier = nxt
+        if target not in dist:
+            return []
+
+        def walk(v: str) -> list[list[str]]:
+            if v in allocated:
+                return [[]]
+            return [p + [v] for u in parents[v] for p in walk(u)]
+        return walk(target)
+
+    order: list[str] = []
+    added: list[str] = []
+    allocated = {asc["start"]}
+    for x in names:
+        cands = [x] if x in nodes and nodes[x]["kind"] != "ascendancy_start" else by_name.get(x.lower(), [])
+        if not cands:
+            raise ValueError(f"'{x}' is not a passive of {name}")
+        if any(c in allocated for c in cands) and len(cands) == 1:
+            continue                               # already on the path (listed twice or auto-filled)
+        cands = [c for c in cands if c not in allocated] or cands
+        options = {c: paths_to(c, allocated) for c in cands}
+        options = {c: p for c, p in options.items() if p}
+        if not options:
+            raise ValueError(f"'{x}' cannot be reached from the {name} passives allocated before it")
+        best = min(len(p[0]) for p in options.values())
+        options = {c: p for c, p in options.items() if len(p[0]) == best}
+        if len(options) > 1:
+            raise ValueError(f"'{x}' names {len(options)} nodes the path could take next ("
+                             f"{', '.join(sorted(options))}); write the id instead of the name")
+        (sid, paths), = options.items()
+        if len(paths) > 1:
+            alts = " or ".join(" > ".join(nodes[s]["name"] for s in p[:-1]) for p in paths)
+            raise ValueError(f"'{x}' is not connected to the nodes before it, and there is more than one way "
+                             f"to reach it ({alts}); list the path nodes you want before it")
+        for s2 in paths[0]:
+            order.append(s2)
+            allocated.add(s2)
+            if s2 != sid:
+                added.append(s2)
+    return order, added
+
+
 def cmd_ascendancy(args) -> int:
     """List the ascendancy's passives, or set the allocation order (2 paid points per trial)."""
     ws = _ws(args.slug)
@@ -671,14 +752,11 @@ def cmd_ascendancy(args) -> int:
         _out(args, {"nodes": nodes}, "\n".join(lines))
         return 0
     names = [x.strip() for x in args.set.split(",") if x.strip()]
-    lookup = {n["name"].lower(): sid for sid, n in nodes.items() if n["kind"] != "ascendancy_start"}
-    chosen = []
-    for x in names:
-        sid = x if x in nodes else lookup.get(x.lower())
-        if not sid:
-            print(f"error: '{x}' is not a passive of {asc['name']} (see: ascendancy {args.slug})", file=sys.stderr)
-            return 1
-        chosen.append(sid)
+    try:
+        chosen, added = asc_path_order(snap, asc, names)
+    except ValueError as exc:
+        print(f"error: {exc} (see: ascendancy {args.slug})", file=sys.stderr)
+        return 1
     entries = [{"sid": asc["start"], "trial": 1, "free": True}]
     paid = 0
     for sid in chosen:
@@ -692,14 +770,19 @@ def cmd_ascendancy(args) -> int:
         e["note"] = f"{n['name']}: " + "; ".join(n.get("stats", []))
         entries.append(e)
     if paid > 8:
-        print(f"error: {paid} paid points (max 8)", file=sys.stderr)
+        extra = (f"; the path needed {len(added)} node(s) you did not list: "
+                 f"{', '.join(nodes[a]['name'] for a in added)}") if added else ""
+        print(f"error: {paid} paid points (max 8){extra}", file=sys.stderr)
         return 1
     ir["tree"]["ascendancy"] = entries
     from .model.ir import save_ir
     save_ir(ir, ws.version_dir() / "ir.json")
     ws.changelog(f"v{ws.current()}: ascendancy passives set ({paid} paid)")
-    _out(args, {"ascendancy": entries}, f"v{ws.current()}: {paid} paid ascendancy points written; "
-                                         f"run: python -m buildgen render {args.slug}")
+    msg = f"v{ws.current()}: {paid} paid ascendancy points written; run: python -m buildgen render {args.slug}"
+    if added:
+        names_added = ", ".join(f"{nodes[a]['name']} ({a})" for a in added)
+        msg = f"added to connect the path: {names_added}\n{msg}"
+    _out(args, {"ascendancy": entries, "added": added}, msg)
     return 0
 
 

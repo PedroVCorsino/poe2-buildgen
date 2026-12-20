@@ -62,7 +62,9 @@ write. Call it after every step. The stages, in order:
 4. **Skills (S2).** With the user, pick the skill set (clear, single target, movement, buffs) and supports:
    `gems supports "<skill>"`, edit `ir.json` (`bump` first if the version was delivered), `gems check <slug>`.
    Ascendancy passives: `ascendancy <slug>` lists them; choose 8 points with the user and
-   `ascendancy <slug> --set "A, B, …"` (allocation order = trial order).
+   `ascendancy <slug> --set "A, B, …"` (allocation order = trial order). Path nodes you leave out (small
+   passives, Smith's Masterwork…) are inserted before the node that needs them and printed: tell the user,
+   since they count toward the 8 points. An ambiguous path or an unknown name is refused and nothing is written.
 5. **Files (S7/S8).** `render <slug>` → `.build` files + validation. Fix every error.
 6. **Guide (S9).** Write the prose slots (`docs/guide-style.md`), `guide <slug>` until the lint is clean.
 7. **Review (S10).** `review <slug>`; a subagent with `prompts/roles/reviewer.md` reviews `review_packet.md` (or you,
@@ -130,7 +132,7 @@ If it fails, stop and report the failing check to the user.
 | `pob <slug> [--alternatives] [--skill X] [--item "Weapon 1=Base"]` | Optional: PoB headless numbers for the tree (needs POB_PATH + lupa) |
 | `mechanics [term]` | Mechanics confirmed/refuted in game (`knowledge/mechanics.json`) |
 | `discover <slug> init/set/elicit/answer/show/confirm/recommend/choose` | For users who don't know what to play (`docs/discovery.md`) |
-| `ascendancy <slug> [--set "A, B, …"]` | List the ascendancy passives / write their allocation order |
+| `ascendancy <slug> [--set "A, B, …"]` | List the ascendancy passives / write their allocation order (fills in missing path nodes) |
 | `discover-eval` | Run the scripted discovery cases (writes `docs/discovery-eval.md`) |
 | `next <slug>` | What to do next for this workspace |
 | `classify "<mod line>"` / `classify --node <sid>` | How a line of passive text is understood |
