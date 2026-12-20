@@ -56,6 +56,10 @@ the game shows its own names). Passive effect texts stay in English.
 
 - Tables: `buildgen/locales/names/<lang>.json`, keyed by the English name, sections `classes`, `ascendancies`,
   `gems`, `passives`. Source for pt-BR: `poe2db.tw/pt/<English_Name>` (fetch the page; check the name shown).
+  The official client names are also in the game data export at
+  `https://raw.githubusercontent.com/repoe-fork/dat-export/master/current/poe2/heuristics/csv/` (`PassiveSkills.csv`
+  by passive `Id` = `stringId`, `BaseItemTypes.csv` by gem `Id` = `gameId`; column `Name (Portuguese)`): match by id,
+  since a few English names map to two Portuguese ones (Shock Chance).
   A test checks that every key is a real English name in the snapshot.
 - A name the table lacks stays in English and the lint warns (`untranslated_name`, all names listed). Add the
   checked names to the table in the repo (or, for one build only, to `builds/<slug>/locales/names.<lang>.json`,
