@@ -41,7 +41,7 @@ changes as little as possible.
   `spec.iteration.stability`): `high` 0.02 (default: with no change in the spec the tree stays identical),
   `medium` 0.006, `low` 0.001, `none` 0. `--fresh` ignores the current tree.
 - **Locks.** `lock <slug> --node "Skullcrusher"` keeps a passive, `--ban` forbids it; `--gem` the same for gems;
-  `--button "Rolling Slam=RT"` keeps a skill on a button. Render reports any violation as an error.
+  `--button "Rolling Slam=RT"` keeps a skill on a button (`skills[].button` in the IR). Render reports any violation as an error.
 - **Sequence.** Kept passives keep their relative order; a removed passive's slot goes to the best new passive
   reachable at that point (or as soon as one becomes reachable), so later passives move by a few levels at most.
 

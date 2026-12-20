@@ -184,13 +184,16 @@ See `buildgen/model/ir.py` (docstring) for the full shape. The parts you will ed
     "weapon_set_nodes": [ {"sid": "...", "set": 1, "order": 1, "level": 70, "note": "..."} ],
     "ascendancy": [ {"sid": "AscendancyWarrior3Notable6_7", "trial": 1, "level": 25, "index": 1, "free": false, "note": "..."} ]
   },
-  "skills": [ {"id": "Metadata/Items/Gems/SkillGemBoneshatter", "levels": [1, 100], "note": "...",
+  "skills": [ {"id": "Metadata/Items/Gems/SkillGemBoneshatter", "levels": [1, 100], "button": "LT+A", "note": "...",
                "supports": [ {"id": "Metadata/Items/Gems/SupportGemStunforged", "levels": [1, 100]} ]} ],
   "gear": [ {"inventory_id": "Weapon1", "note": "..."} ]
 }
 ```
 
 - `order` must be 1..N in allocation order; each node must connect to the class start or an earlier node.
+- `button` is the skill's controller button (`A B X Y LB RB LT RT LS RS`, chords with `+`, e.g. `LT+RT`; `null` = no
+  button, e.g. heralds). The emitter writes it as the `[LT+A]` tag of the in-game note and the guide generates the
+  controller layout from it, so do not also type it in the note. Old IRs without the field fall back to the note's tag.
 - `attr` is the choice on an attribute node: `Strength`, `Dexterity` or `Intelligence`.
 - Imported builds keep their original texts (`text_raw`, `text_mode: raw`). Editing a node's fields makes
   the CLI regenerate that node's text automatically.

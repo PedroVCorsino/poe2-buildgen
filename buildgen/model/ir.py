@@ -18,11 +18,17 @@ Shape (IR_VERSION 1)::
         "ascendancy": [{"sid", "trial"?, "level"?, "index"?, "free"?, "note"?, "weapon_set"?,
                         "text_raw"?, "interval_raw"?}]
       },
-      "skills": [{"id", "levels"?: [a, b], "note"?, "interval_raw"?,
+      "skills": [{"id", "levels"?: [a, b], "button"?: "RT" | "LT+A" | null, "note"?, "interval_raw"?,
                   "supports": [{"id", "levels"?, "note"?, "bare"?, "interval_raw"?}]}],
       "gear": [{"inventory_id", "slot_x"?, "slot_y"?, "levels"?, "unique_name"?, "note"?,
                 "interval_raw"?}]
     }
+
+``button`` is the controller (or key) binding of an active skill: gamepad buttons ``A B X Y LB RB LT RT LS RS``
+(and ``UP DOWN LEFT RIGHT`` for the d-pad) joined with ``+`` for chords, e.g. ``"LT+RT"``; any other short text
+(``"Q"``, ``"test"``) is kept as a label. ``null`` = deliberately no button (auras, heralds). Without the key, the
+button is read from a leading ``[...]`` tag in the note (builds written before the field existed). The emitter writes
+the button into the in-game note; the guide builds its controller layout from it (``skill_button``).
 
 ``*_raw`` fields exist only for builds imported from an existing .build file, so the
 original text/intervals can be replayed exactly. Generated builds never set them.
@@ -30,11 +36,73 @@ original text/intervals can be replayed exactly. Generated builds never set them
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 IR_VERSION = 1
 ATTRS = ("Strength", "Dexterity", "Intelligence")
+
+# Gamepad buttons, in the order the controller layout lists them (face, bumpers/triggers, sticks, d-pad).
+GAMEPAD_BUTTONS = ("A", "B", "X", "Y", "RB", "RT", "LB", "LT", "RS", "LS", "UP", "DOWN", "LEFT", "RIGHT")
+_NOTE_BUTTON_RE = re.compile(r"\[([^\]]+)\]")
+
+
+def skill_button(skill: dict) -> str | None:
+    """The skill's button: the ``button`` field, else the first ``[...]`` tag of its note (legacy). None = no button."""
+    if "button" in skill:
+        b = skill["button"]
+        return b.strip() if isinstance(b, str) and b.strip() else None
+    m = _NOTE_BUTTON_RE.search(skill.get("note") or "")
+    return m.group(1).strip() if m else None
+
+
+def gamepad_combo(button: str | None) -> tuple[str, ...] | None:
+    """``"lt + rt"`` -> ``("LT", "RT")``; None when the text is not made only of gamepad buttons."""
+    if not button:
+        return None
+    parts = tuple(x.strip().upper() for x in button.split("+"))
+    if not parts or any(x not in GAMEPAD_BUTTONS for x in parts) or len(set(parts)) != len(parts):
+        return None
+    return parts
+
+
+def normalize_button(button: str) -> str:
+    """Canonical spelling of a gamepad chord (``"lt+rt"`` -> ``"LT+RT"``); other labels are only stripped."""
+    combo = gamepad_combo(button)
+    return "+".join(combo) if combo else button.strip()
+
+
+def note_with_button(note: str, button: str) -> str:
+    """The note with its leading ``[...]`` tag set to ``button`` (added in bold when the note has none)."""
+    note = note or ""
+    if re.match(r"^<b>\{\[[^\]]*\]", note):
+        return re.sub(r"^<b>\{\[[^\]]*\]", lambda m: f"<b>{{[{button}]", note, count=1)
+    if note.startswith("["):
+        return re.sub(r"^\[[^\]]*\]", lambda m: f"[{button}]", note, count=1)
+    return f"<b>{{[{button}]}} " + note if note else f"<b>{{[{button}]}}"
+
+
+def button_conflicts(skills: list[dict]) -> list[tuple[str, int, int, int]]:
+    """Pairs of skills bound to the same gamepad button at overlapping levels.
+
+    Returns ``(button, i, j, first_level)`` with ``i < j`` indexes into ``skills``. Labels that are not gamepad
+    buttons (``"test"``, ``"sem botão"``) never conflict.
+    """
+    out = []
+    keyed = []
+    for i, s in enumerate(skills):
+        b = skill_button(s)
+        if gamepad_combo(b):
+            lo, hi = s.get("levels") or [1, 100]
+            keyed.append((normalize_button(b), i, lo, hi))
+    for a in range(len(keyed)):
+        for b in range(a + 1, len(keyed)):
+            ba, i, lo1, hi1 = keyed[a]
+            bb, j, lo2, hi2 = keyed[b]
+            if ba == bb and max(lo1, lo2) <= min(hi1, hi2):
+                out.append((ba, i, j, max(lo1, lo2)))
+    return out
 
 
 def new_ir(name: str, snapshot: str, lang: str = "en") -> dict:
@@ -104,6 +172,10 @@ def validate_ir(ir: dict) -> list[str]:
             p.append(f"skills[{i}].id must be a string")
         if s.get("levels") is not None and not _is_levels(s["levels"]):
             p.append(f"skills[{i}].levels must be [min, max] within 0..100")
+        if "button" in s and s["button"] is not None and not (
+                isinstance(s["button"], str) and s["button"].strip() and len(s["button"]) <= 24
+                and not any(c in s["button"] for c in "[]{}<>|\n")):
+            p.append(f"skills[{i}].button must be null or a short label such as \"RT\" or \"LT+A\"")
         for j, sup in enumerate(s.get("supports") or []):
             if not isinstance(sup.get("id"), str):
                 p.append(f"skills[{i}].supports[{j}].id must be a string")

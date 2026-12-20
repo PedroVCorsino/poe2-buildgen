@@ -67,6 +67,24 @@
 | **LT+Y** | **Hammer of the Gods** | 52+ | Glorious Carnage, Execute II, Close Combat II |
 <!-- /GEN -->
 
+### Layout do controle
+
+<!-- GEN:controls -->
+| Botão | Skills por nível |
+|---|---|
+| **A** | Boneshatter (1+) |
+| **X** | Molten Blast (14+) |
+| **Y** | Infernal Cry (6+) |
+| **RB** | Armour Breaker (6+) |
+| **RT** | Rolling Slam (1+) |
+| **LT+B** | Leap Slam (22–51) → livre (52+) |
+| **LT+X** | Forge Hammer (31+) |
+| **LT+Y** | Hammer of the Gods (52+) |
+| **LT+RT** | Perfect Strike (14–40) → Supercharged Slam (41+) |
+| **LT+LB** | Resonating Shield (14+) |
+| **sem botão** | Herald of Ash (10+) |
+<!-- /GEN -->
+
 ### Rotação
 
 <!-- PROSE:rotation -->

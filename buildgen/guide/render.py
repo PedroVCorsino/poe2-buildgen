@@ -21,6 +21,7 @@ from ..buildfile.emitter import DEFAULT_TRIAL_LEVELS, file_name
 from ..buildfile.locale import Locale
 from ..data import Snapshot
 from ..gems.profile import requirements_from_gems
+from ..model.ir import GAMEPAD_BUTTONS, button_conflicts, gamepad_combo, normalize_button, skill_button
 from ..optimize.model import Profile, load_model, node_features, phase_key
 from ..stats.coverage import totals
 
@@ -203,9 +204,7 @@ class GuideRenderer:
     def skills(self) -> list[str]:
         rows = []
         for s in self.ir.get("skills", []):
-            note = s.get("note") or ""
-            m = re.search(r"\[([^\]]+)\]", note)
-            button = m.group(1) if m else "—"
+            button = skill_button(s) or "—"
             lo, hi = (s.get("levels") or [1, 100])
             rng = f"{lo}+" if hi >= 100 else f"{lo}–{hi}"
             sups = []
@@ -218,11 +217,59 @@ class GuideRenderer:
         lines = [f"## {self.t('h.skills')}", ""]
         lines += self.gen("skills", _table([self.t("col.button"), self.t("col.skill"), self.t("col.levels"),
                                             self.t("col.supports")], rows))
+        lines += self.controls()
         lines += [f"### {self.t('h.rotation')}", "", *self.prose("rotation")]
         cp = self.prose("checkpoints")
         if cp:
             lines += [f"### {self.t('h.checkpoints')}", "", *cp]
         return lines + ["---", ""]
+
+    @staticmethod
+    def _range(lo: int, hi: int) -> str:
+        return f"{lo}+" if hi >= 100 else f"{lo}–{hi}"
+
+    def controls(self) -> list[str]:
+        """Controller layout: one row per button, the skills it holds in level order (generated from ``button``)."""
+        skills = self.ir.get("skills", [])
+        rows: dict[str, list[tuple[int, int, int]]] = {}
+        unbound: list[int] = []
+        for i, s in enumerate(skills):
+            b = skill_button(s)
+            if b is None:
+                unbound.append(i)
+                continue
+            lo, hi = s.get("levels") or [1, 100]
+            rows.setdefault(normalize_button(b), []).append((lo, hi, i))
+        if not rows:
+            return []
+        clash = {i for _, a, b, _ in button_conflicts(skills) for i in (a, b)}
+
+        def order(button: str):
+            combo = gamepad_combo(button)
+            if combo:
+                return (0, len(combo), [GAMEPAD_BUTTONS.index(x) for x in combo])
+            return (1, 0, [button.lower()])
+
+        out = []
+        for button in sorted(rows, key=order):
+            chain, reach = [], 0
+            for lo, hi, i in sorted(rows[button]):
+                if reach and lo > reach + 1 and gamepad_combo(button):
+                    chain.append(self.t("free_button", levels=self._range(reach + 1, lo - 1)))
+                mark = " ⚠" if i in clash else ""
+                chain.append(f"{self.gem_name(skills[i]['id'])} ({self._range(lo, hi)}){mark}")
+                reach = max(reach, hi)
+            if reach < 100 and gamepad_combo(button):
+                chain.append(self.t("free_button", levels=self._range(reach + 1, 100)))
+            out.append([f"**{_cell(button)}**", " → ".join(chain)])
+        if unbound:
+            out.append([self.t("no_button"), ", ".join(
+                f"{self.gem_name(skills[i]['id'])} ({self._range(*(skills[i].get('levels') or [1, 100]))})"
+                for i in unbound)])
+        body = _table([self.t("col.button"), self.t("col.by_level")], out)
+        if clash:
+            body += ["", self.t("controls_conflict")]
+        return [f"### {self.t('h.controls')}", "", *self.gen("controls", body)]
 
     def _eras(self):
         return self.ir.get("eras") or []
