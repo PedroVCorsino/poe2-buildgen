@@ -288,10 +288,16 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
     budget = budget or points_at_level(to_level) - max(ws_alloc.values(), default=0)
     obj = spec.get("objective") or {}
     a0 = alpha if alpha is not None else obj.get("alpha") or ARCHETYPE_ALPHA.get(obj.get("archetype", "balanced"), 0.5)
-    required = list(cons.get("required_nodes", [])) + list(extra_required or []) + list(locked_prefix or [])
+    promotions = _promotions(snap, cons)
+    required = list(cons.get("required_nodes", [])) + list(extra_required or []) + list(locked_prefix or []) + \
+        [t for t, _ in promotions]
     banned = list(cons.get("banned_nodes", [])) + list(extra_banned or [])
     space = build_space(snap, cls_name, prof, asc_name, banned, cons.get("banned_mechanics"),
-                        cons.get("allow_keystones"), required, model)
+                        list(cons.get("allow_keystones") or []) + [t for t, _ in promotions], required, model)
+    blocked = [t for t, _ in promotions if t not in space.allowed]
+    if blocked:
+        raise ValueError("promoted passives are banned by the constraints or locks: "
+                         + ", ".join(snap.nodes[x]["name"] for x in blocked))
     lost = [r for r in (locked_prefix or []) if r not in space.allowed]
     if lost:
         raise ValueError("allocated nodes are outside the search space (banned by constraints or locks): "
@@ -346,6 +352,12 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
         for c in cands:
             c["combined"] = c["end"]
     best = max(cands, key=lambda c: (c["combined"], -abs(c["alpha"] - a0)))
+    if promotions:
+        # Mechanic passives have no modelled value, so sequencing puts them last: move them to their level.
+        from .promote import promote_order
+        res = promote_order(space.adj, space.start, best["order"], promotions, locked=len(locked_prefix or []),
+                            protected=set(space.required))
+        best = dict(best, order=res.order)
     attrs = choose_attributes(space, ev0, best["order"], fixed=locked_attrs or {},
                               preferred=(prior or {}).get("attrs") or {})
     # Weapon set points: extra nodes that only count while that weapon set is active.
@@ -363,6 +375,12 @@ def plan_tree(snap, spec: dict, budget: int | None = None, alpha: float | None =
                     candidates=[{k: c[k] for k in ("alpha", "end", "combined", "D", "E")} for c in cands],
                     attribute_rows=attribute_report(space, ev0, best["order"], attrs), weapon_sets=weapon_sets,
                     mu=mu, locked=len(locked_prefix or []))
+
+
+def _promotions(snap, cons: dict) -> list[tuple[str, int]]:
+    """``constraints.promote`` ([{"node": id or name, "level": N}]) as (sid, level)."""
+    from ..iterate.common import resolve_node
+    return [(resolve_node(snap, e["node"]), int(e["level"])) for e in cons.get("promote") or []]
 
 
 def _sequence_with_prefix(space, ev, S, prefix):

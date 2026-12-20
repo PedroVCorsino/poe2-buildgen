@@ -49,5 +49,9 @@ limit of the model, not proof the manual tree is bad. PoB (headless, planned) or
   `utility` / `flag_values` in the spec.
 * Mana sustain, ailments, ascendancy interactions and keystones are not modeled. Use `required_nodes` for
   must-haves (e.g. a mana-cost notable) and `allow_keystones` deliberately.
+* Keystones and mechanic notables (lines with status `flag`/`unknown`) score ~0, so the sequencer puts them at the
+  end of the leveling order. Say when the user wants them with `promote <slug> "<name>" --at-level N` (or
+  `constraints.promote` in the spec): the node and its shortest path are moved so it is allocated by that level,
+  the rest keeps its order, and nodes at the end are dropped if the path adds points.
 * Reference defence per level, uptimes and recovery weights are assumptions (`model.json`).
 * Respec policies other than `none`, the `campaign` horizon and ascendancy node choice are not implemented yet.

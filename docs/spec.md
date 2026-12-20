@@ -16,11 +16,18 @@ Each workspace has `builds/<slug>/spec.json`. Create it with `new … --spec fil
     "banned_mechanics": ["totem"],    // drops passives that mention Totem(s), Trap(s), Mine(s), Minion(s)…
     "banned_nodes": [],               // stringIds or names
     "required_nodes": [],             // always taken (e.g. a notable the user insists on)
-    "allow_keystones": []             // keystones are never taken unless listed here
+    "allow_keystones": [],            // keystones are never taken unless listed here
+    "promote": []                     // [{"node": "Avatar of Fire", "level": 25}]: allocated by that level
   },
   "profile": { … see below … }
 }
 ```
+
+`promote` is for passives the model gives no value (keystones, mechanic notables such as Avatar of Fire,
+Giant's Blood, Hollow Palm Technique, Kaom's Roar): without it the sequencer puts them last. Each entry is
+required (and allowed, if a keystone) and, after sequencing, moved with its shortest path so it lands at or
+before the last point of that level. `python -m buildgen promote <slug> "<name>" --at-level N` writes the entry
+and applies it to the current tree in a new version. Points the character already allocated are never moved.
 
 ## `objective`
 
