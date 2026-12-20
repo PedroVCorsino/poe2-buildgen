@@ -8,7 +8,7 @@
 | Gem not planned before it unlocks: tier T needs the character level of gem level T (tier 11 → level 41) | F — gem level table; matches all 122 support choices in the known-good builds | error |
 | Skill usable with the build's weapons (needs `profile.weapon_items` in the spec) | F — `weaponTypes` | error |
 | Same support family twice on one skill at the same levels; more than 5 supports | F | error |
-| More than 10 skill gems at once | H (observed) | warning |
+| More than 9 skill gems at once (skills granted by the weapon, shield or ascendancy, e.g. Sword Slash, Parry, Raise Shield, Manifest Weapon, do not count) | I (observed in game) | error in `gems check`; warning in `validate` / `render` (the planner imports such files) |
 | Spirit reserved by persistent skills vs. campaign Spirit (30 act 1, +30 act 3, +40 act 5; levels 10/35/55 assumed) | amounts: web guides for 1.0; levels: I | warning |
 | Meta gems | F — not supported by the Build Planner | warning |
 
