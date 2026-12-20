@@ -89,3 +89,63 @@ class OptimizerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RequiredNodesTest(unittest.TestCase):
+    """required_nodes accepts names as well as ids and never drops an entry silently."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.snap = load_snapshot()
+        cls.prof = Profile.from_dict(SPEC["profile"])
+
+    def space(self, required, **kw):
+        return build_space(self.snap, "Warrior", self.prof, "Smith of Kitava", banned_mechanics=["totem"],
+                           required=required, **kw)
+
+    def spec_with(self, required, **cons):
+        spec = json.loads(json.dumps(SPEC))
+        spec["constraints"] = {**spec.get("constraints", {}), "required_nodes": required, **cons}
+        return spec
+
+    def test_name_resolves_to_id(self):
+        self.assertEqual(self.space(["Fulmination"]).required, ["fire40"])
+        self.assertEqual(self.space(["fulmination", "fire40", "armour35"]).required, ["fire40", "armour35"])
+
+    def test_unknown_name_is_an_error(self):
+        with self.assertRaises(ValueError) as cm:
+            self.space(["Fulminaton"])
+        self.assertIn("Fulminaton", str(cm.exception))
+
+    def test_required_but_banned_is_an_error(self):
+        with self.assertRaises(ValueError) as cm:
+            self.space(["Fulmination"], banned=["fire40"])
+        self.assertIn("fire40", str(cm.exception))
+        self.assertIn("banned_nodes", str(cm.exception))
+
+    def test_required_keystone_not_allowed_is_an_error(self):
+        with self.assertRaises(ValueError) as cm:
+            self.space(["Giant's Blood"])
+        self.assertIn("allow_keystones", str(cm.exception))
+        self.assertTrue(self.space(["Giant's Blood"], allow_keystones=["Giant's Blood"]).required)
+
+    def test_plan_keeps_required_node_given_by_name(self):
+        plan = plan_tree(self.snap, self.spec_with(["Fulmination"]), time_limit=2)
+        self.assertIn("fire40", plan.order)
+        self.assertEqual(len(plan.order), 119)
+
+    def test_warm_start_with_full_budget_makes_room(self):
+        sp0 = self.space([])
+        ev = Evaluator(self.snap, self.prof, "Warrior", 0.5)
+        prior = optimize(sp0, ev, 119, 96, time_limit=2)
+        self.assertNotIn("fire40", prior)
+        sp = self.space(["Fulmination"])
+        S = optimize(sp, ev, 119, 96, time_limit=2, warm_start=prior)
+        self.assertIn("fire40", S)
+        self.assertEqual(len(S), 120)
+        self.assertTrue(is_connected(sp, S))
+
+    def test_unreachable_in_budget_is_an_error(self):
+        with self.assertRaises(ValueError) as cm:
+            plan_tree(self.snap, self.spec_with(["dagger17"]), budget=20, time_limit=1)
+        self.assertIn("dagger17", str(cm.exception))

@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .model import (ARCHETYPE_ALPHA, Evaluator, Profile, level_for_point, load_model, points_at_level)
-from .search import build_space, optimize, totals_of, with_refund_penalty
+from .search import build_space, check_required, optimize, totals_of, with_refund_penalty
 from .sequence import CHECKPOINT_LEVELS, _sequence_with_prefix, choose_attributes, sequence, sequence_stable
 
 
@@ -132,6 +132,7 @@ def plan_eras(snap, spec: dict, respec_levels: list[int], alpha: float | None = 
                              to_level, per, warm_start=set(prefix or []) | {space_l.start})
     else:
         trees[-1] = optimize(space_l, ev_l, points_at_level(to_level), to_level, per)
+    check_required(space_l, trees[-1], points_at_level(to_level))
     for i in range(n - 2, -1, -1):
         s_i, e_i = bounds[i]
         if fixed_first_era and i == 0:

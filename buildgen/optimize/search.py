@@ -57,36 +57,92 @@ def with_refund_penalty(space: "SearchSpace", keep, lam: float) -> "SearchSpace"
     return dataclasses.replace(space, bonus={v: 0.0 for v in keep if v in space.allowed}, default_bonus=-lam)
 
 
+def _excluded_reason(n: dict, sid: str, ascendancy_name: str | None, banned: set, banned_mechanics,
+                     allow_keystones: set) -> str | None:
+    """Why a passive is outside the search space, or None if it is inside."""
+    kind = n["kind"]
+    if n.get("ascendancy") or kind == "ascendancy_start":
+        return "it is an ascendancy passive (use: python -m buildgen ascendancy <slug> --set ...)"
+    if kind in ("image", "class_start", "jewel"):
+        return f"'{kind}' nodes are not allocated by the optimizer"
+    if kind == "keystone" and sid not in allow_keystones and n["name"] not in allow_keystones:
+        return "it is a keystone not listed in constraints.allow_keystones"
+    if sid in banned or n["name"] in banned:
+        return "it is in banned_nodes (spec or a ban lock)"
+    uc = n.get("unlockConstraint")
+    if uc and uc.get("ascendancy") and uc["ascendancy"] != ascendancy_name:
+        return f"it needs the ascendancy {uc['ascendancy']}"
+    if banned_mechanics and banned_by_mechanics(n, banned_mechanics):
+        return "a banned mechanic (constraints.banned_mechanics) removes it"
+    return None
+
+
+def resolve_required(snap: Snapshot, required) -> list[str]:
+    """Required passives as ids: each entry may be an id (stringId) or a passive name. Raises ValueError,
+    naming every entry that cannot be resolved, instead of dropping it."""
+    from ..iterate.common import resolve_node
+    out, errors = [], []
+    for r in required or []:
+        try:
+            sid = resolve_node(snap, str(r))
+        except ValueError as e:
+            errors.append(str(e))
+            continue
+        if sid not in out:
+            out.append(sid)
+    if errors:
+        raise ValueError("required_nodes: " + "; ".join(errors))
+    return out
+
+
 def build_space(snap: Snapshot, cls_name: str, prof: Profile, ascendancy_name: str | None = None,
                 banned: list[str] | None = None, banned_mechanics: list[str] | None = None,
                 allow_keystones: list[str] | None = None, required: list[str] | None = None,
                 model: dict | None = None) -> SearchSpace:
+    """Search space for one class. ``required`` entries may be ids or names; an entry that cannot be resolved,
+    or that the constraints keep out of the space, raises ValueError (it is never dropped silently)."""
     model = model or load_model()
     cls = snap.class_info(cls_name)
     start = cls["start"]
     banned = set(banned or [])
     allow_keystones = set(allow_keystones or [])
+    req = resolve_required(snap, required)
     allowed = {start}
+    reasons: dict[str, str] = {}
     for sid, n in snap.nodes.items():
-        kind = n["kind"]
-        if n.get("ascendancy") or kind in ("image", "class_start", "ascendancy_start", "jewel"):
-            continue
-        if kind == "keystone" and sid not in allow_keystones and n["name"] not in allow_keystones:
-            continue
-        if sid in banned or n["name"] in banned:
-            continue
-        uc = n.get("unlockConstraint")
-        if uc and uc.get("ascendancy") and uc["ascendancy"] != ascendancy_name:
-            continue
-        if banned_mechanics and banned_by_mechanics(n, banned_mechanics):
-            continue
-        allowed.add(sid)
+        why = _excluded_reason(n, sid, ascendancy_name, banned, banned_mechanics, allow_keystones)
+        if why is None:
+            allowed.add(sid)
+        else:
+            reasons[sid] = why
+    outside = [r for r in req if r not in allowed]
+    if outside:
+        raise ValueError("required passives outside the search space: " + "; ".join(
+            f"{snap.nodes[r]['name']} ({r}): {reasons.get(r, 'not allocatable')}" for r in outside))
     by_id = snap.nodes_by_id
     adj = {sid: sorted(by_id[e]["sid"] for e in snap.nodes[sid]["edges"] if by_id[e]["sid"] in allowed)
            for sid in allowed}
     feats = {sid: node_features(snap.nodes[sid], prof, model) for sid in allowed if sid != start}
-    req = [r for r in (required or []) if r in allowed]
-    return SearchSpace(snap, start, allowed, adj, feats, req)
+    return SearchSpace(snap, start, allowed, adj, feats, [r for r in req if r != start])
+
+
+def missing_required(space: SearchSpace, S) -> list[str]:
+    """Required passives that are not in the node set S."""
+    S = set(S)
+    return [r for r in space.required if r not in S]
+
+
+def check_required(space: SearchSpace, S, budget: int) -> None:
+    """Raise ValueError if the final tree lost a required passive (not reachable, or not enough points)."""
+    miss = missing_required(space, S)
+    if not miss and len(set(S)) - 1 > budget:
+        raise ValueError(f"the required passives need more than the {budget} points available; "
+                         "raise horizon.to_level, or remove some required nodes")
+    if miss:
+        names = ", ".join(f"{space.snap.nodes[r]['name']} ({r})" for r in miss)
+        raise ValueError(f"required passives did not fit in the tree ({budget} points): {names}. "
+                         "They are unreachable from the class start or need more points than the budget; "
+                         "raise horizon.to_level, or remove other required nodes")
 
 
 def totals_of(space: SearchSpace, nodes) -> dict:
@@ -127,6 +183,26 @@ def _path(v: str, parent: dict, S: set[str]) -> list[str]:
     return out[::-1]
 
 
+def add_required(space: SearchSpace, S: set[str], max_points: int | None = None) -> list[str]:
+    """Add (in place) the cheapest path to each required passive not in S, in the required order, using at most
+    ``max_points`` points in total (None = no limit). Returns the added nodes in allocation order; a required
+    passive that does not fit is left out (``check_required`` reports it)."""
+    added: list[str] = []
+    for r in space.required:
+        if r in S:
+            continue
+        left = len(space.allowed) if max_points is None else max_points - len(added)
+        if left <= 0:
+            continue
+        found, parent = _bfs_paths(space, S, left)
+        if r not in found:
+            continue
+        for v in _path(r, parent, S):
+            S.add(v)
+            added.append(v)
+    return added
+
+
 def greedy_fill(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, level: int,
                 order: list[str] | None = None) -> set[str]:
     """Add nodes to S (in place) until len(S)-1 == budget. Appends allocation order to ``order``."""
@@ -134,18 +210,11 @@ def greedy_fill(space: SearchSpace, ev: Evaluator, S: set[str], budget: int, lev
     totals = totals_of(space, S)
     used = len(S) - 1
     # required nodes first, cheapest path each
-    for r in space.required:
-        if r in S:
-            continue
-        found, parent = _bfs_paths(space, S, budget - used)
-        if r not in found:
-            continue
-        for v in _path(r, parent, S):
-            S.add(v)
-            totals = add_into(totals, space.feats.get(v, {}))
-            used += 1
-            if order is not None:
-                order.append(v)
+    for v in add_required(space, S, budget - used):
+        totals = add_into(totals, space.feats.get(v, {}))
+        used += 1
+        if order is not None:
+            order.append(v)
     while used < budget:
         remaining = budget - used
         found, parent = _bfs_paths(space, S, min(MAX_DEPTH, remaining))
@@ -261,6 +330,9 @@ def optimize(space: SearchSpace, ev: Evaluator, budget: int, level: int, time_li
     keeping its connected part inside the allowed space, trimmed or filled to the budget."""
     if warm_start:
         S = connected_part(space, warm_start)
+        # a warm start may already use the whole budget: make room for required passives it lacks by
+        # adding them first and trimming other leaves (required passives are never trimmed)
+        add_required(space, S)
         S = trim_to_budget(space, ev, S, budget, level)
         S = greedy_fill(space, ev, S, budget, level)
     else:
