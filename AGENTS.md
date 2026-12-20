@@ -80,6 +80,24 @@ Gear is out of scope: only the constraints the build imposes, as notes.
 - Python ≥ 3.10, standard library only. No `pip install` needed.
 - Run every command from the repository root as `python -m buildgen <command>`.
 
+## Where workspaces live (`BUILDGEN_HOME`)
+
+Workspaces (`<slug>/` and `_discovery/<slug>/`) go to `builds/` in the clone by default. Set `BUILDGEN_HOME`
+to keep them anywhere else, for example a folder that outlives the clone, so there is nothing to copy back and
+forth between sessions:
+
+```bash
+export BUILDGEN_HOME=/mnt/project-files/builds   # any path; ~ and relative paths work
+python -m buildgen selftest                       # the "builds dir" line shows the folder in use
+python -m buildgen next <slug>                    # reads $BUILDGEN_HOME/<slug>/
+```
+
+- Every command reads and writes there: `import`, `new`, `bump`, `render`, `guide`, `optimize`, `discover`, `next`…
+  Wherever this file or a command's output says `builds/<slug>/`, read it as `$BUILDGEN_HOME/<slug>/`.
+- Set it in every shell you run the CLI from (the variable is read on each command). If it is unset, the CLI
+  silently falls back to `builds/` in the clone and will not find workspaces stored elsewhere.
+- The folder is created on the first write. The data snapshot, `corpus/` and `profile/local.json` stay in the clone.
+
 ## Always start with
 
 ```bash
@@ -94,7 +112,7 @@ If it fails, stop and report the failing check to the user.
 |---|---|
 | `selftest` | Check Python, the data snapshot and the golden examples |
 | `lookup <term>` | Find passive ids (`stringId`) and gem ids (`gameId`) by name, id or stat text |
-| `import <file.build> --slug <slug> [--lang pt-BR] [--canonical]` | Bring an existing build into `builds/<slug>/` |
+| `import <file.build> --slug <slug> [--lang pt-BR] [--canonical]` | Bring an existing build into `builds/<slug>/` (or `$BUILDGEN_HOME/<slug>/`) |
 | `new <slug> --name "<Name>" --ascendancy <Warrior3> [--lang en]` | Empty build for a class/ascendancy |
 | `render <slug>` | Emit `.build` files for the current version and validate them |
 | `validate <file.build>` | Validate any `.build` file |

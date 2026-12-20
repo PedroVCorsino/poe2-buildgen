@@ -431,8 +431,8 @@ def register_pob(add) -> None:
 
 # ---- discovery (step 9) ------------------------------------------------------------------------
 def _disc_path(slug):
-    from .workspace.workspace import BUILDS_DIR
-    return BUILDS_DIR / "_discovery" / slug / "preferences.json"
+    from .workspace.workspace import builds_dir
+    return builds_dir() / "_discovery" / slug / "preferences.json"
 
 
 def _disc_load(slug):
