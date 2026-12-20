@@ -9,6 +9,7 @@ Shape (IR_VERSION 1)::
       "ir_version": 1,
       "meta": {"name", "author"?, "link"?, "description"?, "version", "parent_version"?,
                "snapshot", "lang", "text_mode": "canonical"|"raw", "title_override"?,
+               "names"?: "pt-BR"   # guide only: language of skill/passive/ascendancy names (guide --names)
                "trial_levels"?: [25, 40, 55, 68]   # level of each ascendancy trial (assumption, T)},
       "ascendancy": "Warrior3" | null,
       "tree": {

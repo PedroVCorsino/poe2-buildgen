@@ -124,7 +124,7 @@ If it fails, stop and report the failing check to the user.
 | `validate <file.build>` | Validate any `.build` file |
 | `bump <slug> --note "<what changes>"` | New version (copy of the current) to edit |
 | `diff <slug> <a> <b>` | What changed between two versions |
-| `guide <slug>` | Render the guide (`<name> - guia.md` / `- guide.md`) and lint the prose slots |
+| `guide <slug> [--names pt-BR]` | Render the guide (`<name> - guia.md` / `- guide.md`) and lint the prose slots; `--names` = official names of skills/passives/ascendancy in the player's client language (`docs/guide-style.md`) |
 | `review <slug>` / `review <slug> --record <review.json>` | Write the S10 review packet / store the reviewer's answer |
 | `feedback <slug> add <entry.json>` / `list` / `apply` / `reject --id fb-002` | Structured feedback (confirm with the user before `apply`) |
 | `character <slug> --level N --version V [--missing …] [--extra …]` | The real character: what is already allocated |
@@ -173,6 +173,9 @@ Add `--json` to any command for machine-readable output.
 7. **Language:** code, ids and this repo are English. Texts shown to the user (notes in `ir.json`,
    guide) use the language the user asked for or wrote in. Set `meta.lang` (`en`, `pt-BR` built in;
    for others copy `buildgen/locales/en.json` to `builds/<slug>/locales/<lang>.json` and translate the values).
+   Game names (skills, supports, passives, ascendancy) follow the player's **game client** language, which can
+   differ from the language they write in: ask. If it is not English, `guide <slug> --names pt-BR` and add any
+   name the lint reports as untranslated to `buildgen/locales/names/<lang>.json` (checked on poe2db).
 8. **File names** you hand to the user: letters, digits, spaces, `.`, `_`, `-` only (the CLI does this).
 9. **Classifier rules:** add rules only through `rules <proposal.json>`, and read the changed parses it
    prints before `--apply` — a rule can keep a line "modeled" while silently dropping a condition.

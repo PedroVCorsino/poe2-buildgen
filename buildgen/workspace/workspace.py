@@ -327,12 +327,32 @@ class Workspace:
                         | {sp["id"] for s in x.get("skills", []) for sp in s.get("supports", [])})
             removed = ids(prev) - ids(ir)
         return GuideInput(ir, load_snapshot(), lang, load_prose(vdir / "prose"), spec.get("profile"), files,
-                          validation, locale_dir if (locale_dir / f"{lang}.json").exists() else None, revs, removed)
+                          validation, locale_dir if (locale_dir / f"{lang}.json").exists() else None, revs, removed,
+                          names=ir["meta"].get("names") or "en", names_dir=locale_dir)
 
-    def guide(self, version: int | None = None) -> dict:
-        """Render the guide and lint its prose. Writes '<name> - guia.md' (localized) and lint.json."""
+    def set_guide_names(self, names: str, version: int | None = None) -> bool:
+        """Choose the language of skill/passive/ascendancy names in the guide (``meta.names``; ``en`` = as in the
+        data). Only the guide uses it: the .build files keep ids. Returns True if ir.json changed."""
+        from ..guide.names import load_table
+        load_table(names, self.path / "locales")          # fails early when there is no table for it
+        vdir = self.version_dir(version)
+        ir = load_ir(vdir / "ir.json")
+        if (ir["meta"].get("names") or "en") == names:
+            return False
+        if names == "en":
+            ir["meta"].pop("names", None)
+        else:
+            ir["meta"]["names"] = names
+        save_ir(ir, vdir / "ir.json")
+        return True
+
+    def guide(self, version: int | None = None, names: str | None = None) -> dict:
+        """Render the guide and lint its prose. Writes '<name> - guia.md' (localized) and lint.json.
+        ``names`` (e.g. ``pt-BR``) switches the names in the guide to that language and keeps the choice."""
         from ..guide.lint import lint_prose
         from ..guide.render import guide_file_name, render_guide
+        if names:
+            self.set_guide_names(names, version)
         vdir = self.version_dir(version)
         gi = self._guide_input(version)
         (vdir / "prose").mkdir(exist_ok=True)

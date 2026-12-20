@@ -16,7 +16,7 @@ buildgen = "buildgen.cli:main"
 include = ["buildgen*"]
 
 [tool.setuptools.package-data]
-buildgen = ["locales/*.json"]
+buildgen = ["locales/*.json", "locales/names/*.json"]
 
 [project.optional-dependencies]
 pob = ["lupa>=2.0"]

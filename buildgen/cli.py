@@ -178,9 +178,14 @@ def cmd_render(args) -> int:
 
 def cmd_guide(args) -> int:
     from .guide.lint import LintFinding, format_lint
+    from .guide.names import NamesError
     from .workspace.workspace import Workspace
     ws = Workspace(args.slug)
-    res = ws.guide(args.version)
+    try:
+        res = ws.guide(args.version, names=args.names)
+    except NamesError as e:
+        print(f"error: {e.args[0]}", file=sys.stderr)
+        return 2
     text = format_lint([LintFinding(**f) for f in res["findings"]])
     _out(args, res, f"{res['version']}: wrote {res['guide']}\n{text}")
     return 0 if res["errors"] == 0 else 1
@@ -906,6 +911,8 @@ def main(argv: list[str] | None = None) -> int:
     p = add("guide", cmd_guide, "render the guide (.md) of a version and lint its prose slots")
     p.add_argument("slug")
     p.add_argument("--version", type=int)
+    p.add_argument("--names", help="language of skill/support/passive/ascendancy names in the guide (en, pt-BR); "
+                                   "kept in ir.json meta.names; the .build files are not affected")
     p = add("review", cmd_review, "S10: write the review packet, or record a review.json")
     p.add_argument("slug")
     p.add_argument("--version", type=int)

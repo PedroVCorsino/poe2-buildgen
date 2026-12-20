@@ -45,6 +45,24 @@ A missing required slot renders as a visible `TODO` and fails the lint.
   version had and this one removed is an **error**: after an iteration the text must follow the build. Skill notes
   in `ir.json` that name a removed passive are errors too (they go into the `.build` comments).
 
+## Names in the player's language
+
+The data only has English names. When the player's game client is in another language, render the guide with
+`python -m buildgen guide <slug> --names pt-BR`: skills, supports, passives, ascendancy and class come out with the
+official names from the name table, so the player finds them on screen. The choice is stored in `ir.json`
+(`meta.names`), kept by `bump`, and `--names en` turns it off. It is independent of `meta.lang` (labels and prose):
+a player can read a Portuguese guide with the client in English. The `.build` files do not change (they hold ids;
+the game shows its own names). Passive effect texts stay in English.
+
+- Tables: `buildgen/locales/names/<lang>.json`, keyed by the English name, sections `classes`, `ascendancies`,
+  `gems`, `passives`. Source for pt-BR: `poe2db.tw/pt/<English_Name>` (fetch the page; check the name shown).
+  A test checks that every key is a real English name in the snapshot.
+- A name the table lacks stays in English and the lint warns (`untranslated_name`, all names listed). Add the
+  checked names to the table in the repo (or, for one build only, to `builds/<slug>/locales/names.<lang>.json`,
+  whose entries win), never by editing the rendered guide.
+- Write prose with the same names. The lint warns (`english_name`) when prose uses the English name of a gem or
+  notable of the build that the table translates.
+
 ## Tone
 
 Written for a player, in the user's language. Short sentences, bold for buttons and key nodes, tables for
