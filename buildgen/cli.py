@@ -875,8 +875,9 @@ def main(argv: list[str] | None = None) -> int:
     add("selftest", cmd_selftest, "check Python, data snapshot and golden examples")
     from .cli_iterate import register as register_iteration, register_discover, register_pob, register_respec
     register_discover(add)
-    from .cli_iterate import register_ascendancy, register_discover_eval
+    from .cli_iterate import register_ascendancy, register_discover_eval, register_promote
     register_ascendancy(add)
+    register_promote(add)
     register_discover_eval(add)
     register_iteration(add)
     register_respec(add)

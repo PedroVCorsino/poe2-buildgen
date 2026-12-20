@@ -790,3 +790,145 @@ def register_ascendancy(add) -> None:
     p = add("ascendancy", cmd_ascendancy, "list the ascendancy passives or set their allocation order")
     p.add_argument("slug")
     p.add_argument("--set", help='comma-separated names in allocation order (2 paid points per trial)')
+
+
+# ---- promote a passive to a level ---------------------------------------------------------------
+def spec_promotions(snap, spec: dict) -> list[tuple[str, int]]:
+    """``constraints.promote`` of a spec as (sid, level), names resolved."""
+    from .iterate.common import resolve_node
+    out = []
+    for e in (spec.get("constraints") or {}).get("promote") or []:
+        out.append((resolve_node(snap, e["node"]), int(e["level"])))
+    return out
+
+
+def cmd_promote(args) -> int:
+    """Move a passive (keystone, mechanic notable…) and the shortest path to it to a chosen level."""
+    import copy
+    import shutil
+    from .iterate.common import resolve_node
+    from .model.ir import validate_ir
+    from .optimize.model import Profile, load_model
+    from .optimize.promote import apply_order_to_ir, graph, promote_order
+    ws = _ws(args.slug)
+    snap = load_snapshot()
+    if not 1 <= args.at_level <= 100:
+        print("error: --at-level must be 1..100", file=sys.stderr)
+        return 2
+    if (ws.spec.get("respec") or {}).get("policy", "none") != "none":
+        print("error: promote works on single-tree builds (respec policy none)", file=sys.stderr)
+        return 2
+    target = resolve_node(snap, args.node)
+    node = snap.nodes[target]
+    if node.get("ascendancy"):
+        print(f"error: {node['name']} is an ascendancy passive; use: ascendancy {args.slug} --set …", file=sys.stderr)
+        return 2
+    spec = copy.deepcopy(ws.spec)
+    cons = spec.setdefault("constraints", {})
+    entries = [e for e in cons.get("promote") or [] if resolve_node(snap, e["node"]) != target]
+    if args.save:
+        entries.append({"node": node["name"], "level": args.at_level})
+    others = [(resolve_node(snap, e["node"]), int(e["level"])) for e in entries
+              if resolve_node(snap, e["node"]) != target]
+    ir = copy.deepcopy(ws.ir())
+    order = [n["sid"] for n in ir["tree"]["nodes"]]
+    start = (ir["tree"].get("start") or {}).get("sid") or snap.class_info(spec["class"])["start"]
+    asc = snap.ascendancies.get(ir.get("ascendancy") or spec.get("ascendancy") or "", {}).get("name")
+    targets = others + [(target, args.at_level)]
+    adj = graph(snap, start, asc, cons.get("banned_nodes"), set(order) | {t for t, _ in targets})
+    locked = 0
+    prefix, _, problems = ws.character_prefix()
+    if prefix and not problems:
+        while locked < min(len(prefix), len(order)) and prefix[locked] == order[locked]:
+            locked += 1
+    locked_nodes = set(order[:locked])
+    required = {resolve_node(snap, x) for x in cons.get("required_nodes") or [] if _resolves(snap, x)}
+    budget = len(order) + args.extra_points
+    try:
+        res = promote_order(adj, start, order, targets, locked=locked, protected=required | locked_nodes,
+                            budget=budget)
+    except ValueError as e:
+        msg = str(e)
+        for sid, n in snap.nodes.items():
+            if sid in msg:
+                msg = msg.replace(sid, n["name"])
+        print(f"error: {msg}", file=sys.stderr)
+        return 2
+    pr = next(p for p in res.promotions if p.target == target)
+    name = lambda s: snap.nodes[s]["name"]  # noqa: E731
+    if not any(p.moved for p in res.promotions):
+        msg = f"{node['name']} is already allocated at level {pr.landed} (point {pr.position}); nothing to move"
+        if args.save and entries != (cons.get("promote") or []):
+            cons["promote"] = entries
+            ws._write_json("spec.json", spec)
+            msg += "; saved in spec.json constraints.promote"
+        _out(args, {"moved": False, "position": pr.position, "level": pr.landed}, msg)
+        return 0
+    attrs = {}
+    if spec.get("profile"):
+        from .optimize.model import Evaluator
+        from .optimize.search import build_space
+        from .optimize.sequence import choose_attributes
+        prof = Profile.from_dict(spec["profile"])
+        space = build_space(snap, spec["class"], prof, asc, None, None, [t for t, _ in targets] + order, None,
+                            load_model())
+        space.allowed |= set(res.order)
+        ev = Evaluator(snap, prof, spec["class"], 0.5)
+        old_attrs = {n["sid"]: n["attr"] for n in ir["tree"]["nodes"] if n.get("attr")}
+        try:
+            attrs = choose_attributes(space, ev, res.order, fixed=old_attrs, preferred=old_attrs)
+        except KeyError:
+            attrs = {}
+    first = res.first_changed
+    apply_order_to_ir(ir, res.order, first, snap, ir["meta"].get("lang", "en"), attrs)
+    if validate_ir(ir):
+        print("error: " + "; ".join(validate_ir(ir)), file=sys.stderr)
+        return 2
+    if args.save:
+        cons["promote"] = entries
+        ws._write_json("spec.json", spec)
+    cur = ws.current()
+    v = ws.add_version(ir, f"promoted {node['name']} to level {pr.landed} (asked {args.at_level})")
+    if (ws.version_dir(cur) / "prose").is_dir():
+        shutil.copytree(ws.version_dir(cur) / "prose", ws.version_dir(v) / "prose")
+    res_r = ws.render(v, ("full", "by_level"))
+    lines = [f"v{v}: {node['name']} now at point {pr.position} (level {pr.landed}; asked {args.at_level})"]
+    for p in res.promotions:
+        if not p.moved:
+            continue
+        lines.append(f"  {name(p.target)}: path {' → '.join(name(x) for x in p.path)}")
+        if p.added:
+            lines.append(f"    new in the tree: {', '.join(name(x) for x in p.added)}")
+        if p.dropped:
+            lines.append(f"    removed from the end to keep the points: {', '.join(name(x) for x in p.dropped)}")
+    lines += [f"  warning: {w}" for w in res.warnings]
+    if locked:
+        lines.append(f"  {locked} point(s) already allocated by the character were kept in place")
+    if args.save:
+        lines.append("  saved in spec.json constraints.promote (optimize keeps it)")
+    lines.append(f"files: {', '.join(res_r['files'])} · valid: {res_r['ok']}")
+    lines.append(f"changes: builds/{args.slug}/versions/v{v}/diff.md")
+    _out(args, {"version": v, "promotions": [p.__dict__ for p in res.promotions], "warnings": res.warnings,
+                "render": res_r}, "\n".join(lines))
+    return 0
+
+
+def _resolves(snap, x) -> bool:
+    from .iterate.common import resolve_node
+    try:
+        resolve_node(snap, x)
+        return True
+    except ValueError:
+        return False
+
+
+def register_promote(add) -> None:
+    p = add("promote", cmd_promote,
+            "allocate a passive (keystone, mechanic notable) and its shortest path by a chosen level")
+    p.add_argument("slug")
+    p.add_argument("node", help="passive id or notable/keystone name")
+    p.add_argument("--at-level", type=int, required=True, help="the passive is allocated at or before this level")
+    p.add_argument("--extra-points", type=int, default=0,
+                   help="allow the tree to grow by N points instead of removing nodes from the end")
+    p.add_argument("--no-save", dest="save", action="store_false",
+                   help="do not record it in spec.json constraints.promote (a later optimize may undo it)")

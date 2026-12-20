@@ -60,6 +60,8 @@ write. Call it after every step. The stages, in order:
    `optimize <slug> --pareto`, show the damage/defence trade-off in plain words, then `optimize <slug> --alpha …`.
    If `optimize` prints `PROFILE CHECK` warnings, an uptime in `spec.json` (often copied from a benchmark) has no
    skill or mechanic behind it: confirm with the user before delivering that tree (`docs/spec.md`).
+   Keystones and mechanic notables have no modelled value and end up last: ask at which level the user wants them
+   and use `promote <slug> "<name>" --at-level N` (never reorder `ir.json` by hand).
    With a respec policy: `respec-plan <slug>` first (gain × gold), then `optimize`.
 4. **Skills (S2).** With the user, pick the skill set (clear, single target, movement, buffs) and supports:
    `gems supports "<skill>"`, edit `ir.json` (`bump` first if the version was delivered), `gems check <slug>`.
@@ -128,6 +130,7 @@ If it fails, stop and report the failing check to the user.
 | `character <slug> --level N --version V [--missing …] [--extra …]` | The real character: what is already allocated |
 | `lock <slug> --node X / --gem Y / --button "Skill=RT" [--ban]`, `unlock`, `locks` | Decisions regeneration must keep |
 | `optimize <slug> [--stability high\|medium\|low\|none] [--fresh]` | With a current version: change the tree as little as possible |
+| `promote <slug> "<passive>" --at-level N [--extra-points K] [--no-save]` | Allocate a keystone/mechanic notable (and its shortest path) by level N in a new version; saved in `constraints.promote` so `optimize` keeps it |
 | `bisect <slug>` / `bisect <slug> --report "A=ok,B=fail"` | Find what makes the game refuse a `.build` |
 | `respec-plan <slug> [--at N] [--auto 1\|2] [--free] [--migrate]` | Gain × gold of respec plans vs none (writes nothing) |
 | `optimize <slug> --migrate` | Respec the character now to the endgame tree (2 eras) |
