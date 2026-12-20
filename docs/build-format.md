@@ -42,5 +42,7 @@ Labels: **F** = fact from the spec/data, **T** = observed in game, **H** = hypot
 - Max 5 supports on a skill at the same level (F for the socket limit).
 - Supports of the same family cannot be on the same skill at the same time (F, `gemFamily`).
   The same support family on *different* skills is fine (T).
-- Max 10 skill gems at the same time: observed while building guides; **H** as a hard rule (warning only).
+- Max 9 skill gems at the same time, not counting skills granted by the weapon, shield or ascendancy
+  (observed in game, **I**). `gems check` fails on it; `validate` only warns, because the planner imports
+  files with more (two files in `corpus/imported_ok/` have 10).
 - Max 8 paid ascendancy points (F).

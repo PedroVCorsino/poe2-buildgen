@@ -18,7 +18,7 @@ import functools
 from ..data import Snapshot
 
 MAX_SUPPORTS = 5
-MAX_ACTIVE_SKILLS = 10          # observed in the guides; source not confirmed (H)
+MAX_ACTIVE_SKILLS = 9           # skill gems in use at once; observed in game by the user (I)
 SPIRIT_SCHEDULE = [[10, 30], [35, 60], [55, 100]]   # [level, total spirit] — amounts F (web), levels I
 
 # Build weapon words (spec) -> PoB weaponTypes names
@@ -122,6 +122,19 @@ def spirit_available(level: int, schedule: list | None = None, bonus: int = 0) -
     return total + bonus
 
 
+# Skills that do not take one of the skill gem slots: granted by the equipped weapon or shield
+# (basic weapon attacks such as Sword Slash, Parry, Raise Shield) or by ascendancy passives
+# (Manifest Weapon and the other ``SkillGemAscendancy*`` gems).
+_FREE_SKILL_PREFIXES = ("SkillGemPlayerDefault", "SkillGemParry", "SkillGemAscendancy", "SkillGemAscendany")
+_FREE_SKILL_IDS = {"SkillGemShieldBlock"}
+
+
+def counts_toward_skill_limit(gem: dict) -> bool:
+    """False for skills granted by the weapon, shield or ascendancy (they use no skill gem slot)."""
+    name = (gem.get("gameId") or "").rsplit("/", 1)[-1]
+    return not (name in _FREE_SKILL_IDS or name.startswith(_FREE_SKILL_PREFIXES))
+
+
 def _iv(entry) -> tuple[int, int]:
     if isinstance(entry, dict):
         iv = entry.get("level_interval") or entry.get("levels")
@@ -144,6 +157,7 @@ def check_skills(skills: list, snap: Snapshot, weapons: list[str] | None = None,
         out.append({"severity": sev, "code": code, "where": where, "message": msg, "fix": fix})
 
     persistent: list[tuple[tuple[int, int], dict, str]] = []
+    counted: list[tuple[tuple[int, int], dict]] = []
     for i, s in enumerate(skills):
         sid = s if isinstance(s, str) else s.get("id")
         w = f"$.skills[{i}]"
@@ -151,6 +165,8 @@ def check_skills(skills: list, snap: Snapshot, weapons: list[str] | None = None,
         if not active or active["support"]:
             continue
         a_iv = _iv(s)
+        if counts_toward_skill_limit(active):
+            counted.append((a_iv, active))
         u = unlock_level(active, snap)
         if a_iv[0] < u:
             add("error", "gem_too_early", f"{w}.level_interval",
@@ -181,6 +197,15 @@ def check_skills(skills: list, snap: Snapshot, weapons: list[str] | None = None,
                 add("error", "gem_too_early", f"{ws}.level_interval",
                     f"{g['name']} (tier {g.get('tier')}) is only available from level {u}, planned from {s_iv[0]}",
                     f"start it at level {u} or later")
+    # Skill gem slots over time
+    for level in range(1, 101):
+        used = [g for iv, g in counted if iv[0] <= level <= iv[1]]
+        if len(used) > MAX_ACTIVE_SKILLS:
+            add("error", "too_many_skills", "$.skills",
+                f"at level {level} the build uses {len(used)} skill gems ({', '.join(g['name'] for g in used)}); "
+                f"the limit is {MAX_ACTIVE_SKILLS} (weapon/shield skills and ascendancy skills do not count)",
+                "end a skill's level range earlier, or move it to an optional note")
+            break
     # Spirit over time
     if persistent:
         for level in range(1, 101):

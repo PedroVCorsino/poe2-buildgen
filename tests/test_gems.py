@@ -39,7 +39,37 @@ class GemRulesTest(unittest.TestCase):
         for f in CORPUS:
             with self.subTest(file=f.name):
                 skills = json.loads(f.read_text(encoding="utf-8"))["skills"]
-                self.assertEqual(self.codes(skills), set())
+                # two of these imported with 10 skills: the planner accepts them, the game slots only 9
+                self.assertEqual(self.codes(skills) - {"too_many_skills"}, set())
+
+    def test_skill_limit(self):
+        """More than 9 skill gems at once is an error; weapon, shield and ascendancy skills do not count."""
+        def sk(name, iv=(1, 100)):
+            gid = next(k for k in (f"Metadata/Items/Gems/SkillGem{name}", f"Metadata/Items/Gem/SkillGem{name}")
+                       if k in self.snap.gems)
+            return {"id": gid, "level_interval": list(iv)}
+        nine = [sk(n) for n in ("Boneshatter", "RollingSlam", "ArmourBreaker", "LeapSlam", "Earthquake",
+                                "Sunder", "Earthshatter", "InfernalCry", "MoltenForge")]
+        self.assertNotIn("too_many_skills", self.codes(nine))
+        free = [{"id": f"Metadata/Items/Gem/{g}", "level_interval": [1, 100]} for g in (
+            "SkillGemPlayerDefault2HMace", "SkillGemParry", "SkillGemShieldBlock", "SkillGemAscendancyManifestWeapon")]
+        self.assertTrue(all(s["id"] in self.snap.gems for s in free))
+        self.assertNotIn("too_many_skills", self.codes(nine + free))
+        tenth = sk("ResonatingShield", (14, 100))
+        self.assertIn("too_many_skills", self.codes(nine + [tenth]))
+        found = next(f for f in check_skills(nine + [tenth], self.snap) if f["code"] == "too_many_skills")
+        self.assertEqual(found["severity"], "error")
+        self.assertIn("at level 14", found["message"])
+        # a skill swapped out before the next one comes in does not overlap
+        swap = nine[:-1] + [sk("MoltenForge", (1, 13)), tenth]
+        self.assertNotIn("too_many_skills", self.codes(swap))
+
+    def test_skill_limit_is_a_warning_in_validate(self):
+        from buildgen.validate.checks import Report, check_skills as validate_skills
+        rep = Report()
+        validate_skills(CINDER, self.snap, rep)
+        sev = {f.severity for f in rep.findings if f.code == "too_many_skills"}
+        self.assertEqual(sev, {"warning"})
 
     def test_mutations(self):
         skills = copy.deepcopy(CINDER["skills"])

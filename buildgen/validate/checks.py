@@ -18,7 +18,6 @@ from typing import Any
 from ..data import Snapshot
 
 MAX_SUPPORTS = 5
-MAX_ACTIVE_SKILLS = 10          # observed limit; source not confirmed (see docs/build-format.md)
 MAX_ASCENDANCY_POINTS = 8
 SAFE_FILENAME_RE = re.compile(r"^[\w .\-]+(?: \(\w+\))?\.build$", re.UNICODE)
 
@@ -316,7 +315,6 @@ def _check_points(build: dict, snap: Snapshot, rep: Report) -> None:
 
 def check_skills(build: dict, snap: Snapshot, rep: Report) -> None:
     gems = snap.gems
-    actives = []
     for i, s in enumerate(build.get("skills") or []):
         sid = _pid(s)
         w = f"$.skills[{i}]"
@@ -332,7 +330,6 @@ def check_skills(build: dict, snap: Snapshot, rep: Report) -> None:
                     f"'{gem['name']}' is a meta gem; the official spec says meta gems are not supported",
                     "describe it in additional_text instead, or test the import in game")
         iv = _interval(s.get("level_interval")) if isinstance(s, dict) else None
-        actives.append((i, iv))
         sups = s.get("support_skills") or [] if isinstance(s, dict) else []
         parsed = []
         for j, sup in enumerate(sups):
@@ -368,15 +365,12 @@ def check_skills(build: dict, snap: Snapshot, rep: Report) -> None:
                     rep.add("error", "same_family", f"{w}.support_skills[{jb}]",
                             f"'{gb['name']}' and '{ga['name']}' share the support family {sorted(fam)[0]} "
                             "at the same levels", "give them non-overlapping level ranges")
-    for lvl in range(1, 101):
-        alive = [i for i, iv in actives if (iv or (0, 100))[0] <= lvl <= (iv or (0, 100))[1]]
-        if len(alive) > MAX_ACTIVE_SKILLS:
-            rep.add("warning", "too_many_skills", "$.skills",
-                    f"{len(alive)} skill gems at level {lvl}; the observed limit is {MAX_ACTIVE_SKILLS}")
-            break
     from ..gems.rules import check_skills as gem_checks
     for f in gem_checks(build.get("skills") or [], snap):
-        rep.add(f["severity"], f["code"], f["where"], f["message"], f["fix"])
+        # The Build Planner imports files with more skills than the game lets you use at once
+        # (corpus/imported_ok has two with 10), so here the skill limit is a warning; gems check fails on it.
+        sev = "warning" if f["code"] == "too_many_skills" else f["severity"]
+        rep.add(sev, f["code"], f["where"], f["message"], f["fix"])
     rep.add("info", "not_checked", "$.skills",
             "weapon types are checked only with a spec (gems check <slug>); Spirit from gear is not counted")
 
