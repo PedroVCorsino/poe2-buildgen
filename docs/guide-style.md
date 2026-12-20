@@ -4,6 +4,8 @@ The guide is `builds/<slug>/versions/v<N>/<name> - guia.md` (`- guide.md` in Eng
 `python -m buildgen guide <slug>`. It has two kinds of content:
 
 - **Generated** (between `<!-- GEN:… -->` and `<!-- /GEN -->`): ascendancy table, skills/supports/buttons table,
+  controller layout (one row per button with its skills in level order, free levels, and ⚠ when two skills share a
+  button at the same levels; built from `skills[].button`),
   tree phases and notables, weapon set nodes, tree sums per phase, attributes vs gem requirements, gear notes,
   file list with validation results, node-by-node appendix. They come from `ir.json` and the snapshot, so they
   cannot disagree with the `.build` files. Do not copy them into prose. To change them, change the IR.
@@ -17,7 +19,7 @@ The guide is `builds/<slug>/versions/v<N>/<name> - guia.md` (`- guide.md` in Eng
 | `summary` | yes | 2–5 sentences in a blockquote: what the build is, where damage and defence come from, respec policy, points at the end of the campaign. Recent changes from feedback go here too |
 | `how_it_works` | yes | The core interactions (what enables what), each with F/I/T |
 | `ascendancy` | no | Why these ascendancy nodes and this order, beyond the effects table |
-| `rotation` | yes | Button mnemonics, mapping, bosses (numbered steps), defensive answers. Use the buttons from the skills table |
+| `rotation` | yes | Button mnemonics, bosses (numbered steps), defensive answers. The button mapping is generated (controller layout): do not retype it, refer to it. Set the buttons in `ir.json` → `skills[].button` |
 | `checkpoints` | no (strongly advised with respec `none`) | Table: level · test (T) · what to do if it fails, with a deadline when the tree depends on it |
 | `tree` | no | Why the route is ordered this way, key points (point number), limits of the model |
 | `defense` | no | Defence model and its numbers (label I), weak spots |

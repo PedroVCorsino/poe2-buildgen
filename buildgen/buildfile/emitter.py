@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..model.ir import fingerprint
+from ..model.ir import fingerprint, note_with_button
 from .locale import ATTR_COLORS, Locale
 
 VARIANTS = ("full", "by_level", "tree_only")
@@ -166,8 +166,11 @@ def emit_build(ir: dict, variant: str = "full", lang: str | None = None, locale_
                 e["level_interval"] = s["interval_raw"]
             elif s.get("levels"):
                 e["level_interval"] = s["levels"]
-            if s.get("note") is not None:
-                e["additional_text"] = s["note"]
+            note = s.get("note")
+            if isinstance(s.get("button"), str) and s["button"].strip():
+                note = note_with_button(note or "", s["button"].strip())
+            if note is not None:
+                e["additional_text"] = note
             if "supports" in s:
                 sups = []
                 for sup in s["supports"]:

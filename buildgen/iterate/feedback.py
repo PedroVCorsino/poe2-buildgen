@@ -37,6 +37,7 @@ import re
 from pathlib import Path
 
 from ..data import ROOT, Snapshot
+from ..model.ir import normalize_button, note_with_button
 from .common import earliest, resolve_gem, resolve_node, today
 
 KINDS = ("mechanic_confirmed", "mechanic_refuted", "preference", "dislike", "request", "import_bug", "patch", "note")
@@ -166,14 +167,6 @@ def _merge(dst: dict, src: dict) -> dict:
     return dst
 
 
-def _set_button(note: str, button: str) -> str:
-    if re.match(r"^<b>\{\[[^\]]*\]", note):
-        return re.sub(r"^<b>\{\[[^\]]*\]", f"<b>{{[{button}]", note, count=1)
-    if note.startswith("["):
-        return re.sub(r"^\[[^\]]*\]", f"[{button}]", note, count=1)
-    return f"<b>{{[{button}]}} " + note if note else f"<b>{{[{button}]}}"
-
-
 def apply_effects_to_ir(ir: dict, effects: list[dict], snap: Snapshot) -> list[str]:
     """Skill/support effects on an IR (in place). Returns human-readable change lines."""
     out = []
@@ -193,10 +186,11 @@ def apply_effects_to_ir(ir: dict, effects: list[dict], snap: Snapshot) -> list[s
             if a == "add":
                 if any(s["id"] == gid for s in skills):
                     raise ValueError(f"{name(gid)} is already a skill of this build")
-                note = f.get("note", "")
+                new_skill = {"id": gid, "levels": f.get("levels") or [1, 100], "note": f.get("note", ""),
+                             "supports": []}
                 if f.get("button"):
-                    note = _set_button(note, f["button"])
-                skills.append({"id": gid, "levels": f.get("levels") or [1, 100], "note": note, "supports": []})
+                    new_skill["button"] = normalize_button(f["button"])
+                skills.append(new_skill)
                 out.append(f"+ skill {name(gid)} {f.get('levels') or [1, 100]} (choose supports)")
             elif a == "remove":
                 s = find(gid)
@@ -216,9 +210,11 @@ def apply_effects_to_ir(ir: dict, effects: list[dict], snap: Snapshot) -> list[s
                 out.append(f"~ skill {name(gid)} levels → {f['levels']}")
             elif a == "button":
                 s = find(gid)
-                s["note"] = _set_button(s.get("note") or "", f["button"])
+                s["button"] = normalize_button(f["button"])
+                if re.search(r"\[[^\]]+\]", s.get("note") or ""):
+                    s["note"] = note_with_button(s["note"], s["button"])   # keep a legacy tag in sync
                 s.pop("fp", None)
-                out.append(f"~ skill {name(gid)} button → {f['button']}")
+                out.append(f"~ skill {name(gid)} button → {s['button']}")
         elif f["type"] == "support":
             s = find(resolve_gem(snap, f["skill"], support=False))
             sup = resolve_gem(snap, f["support"], support=True)
