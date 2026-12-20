@@ -56,3 +56,11 @@ before choosing.
 | `primary_attribute` | where spare attribute points go | `"str"` |
 
 Find stat and condition slugs with `python -m buildgen classify "<line>"` or `classify --node <id>`.
+
+**Profile check.** `optimize` and `gems check <slug>` compare the profile with the build and warn
+(`profile_mismatch`) when an uptime is given to a mechanic nothing in the IR provides: allies/minions,
+Endurance/Frenzy/Power Charges, channelling, shapeshifting, empowered attacks. Evidence is the IR's skills and
+supports, skills granted by allocated passives (`Grants Skill: …`) and passive lines that grant charges. It also
+warns when allocated passives count on such a mechanic through a `model.json` default. Typical cause: a spec copied
+from `examples/benchmarks/` whose uptimes belong to another build. Confirm with the user, then set the uptime to 0
+(or add the missing skill) and re-run `optimize`. The evidence is heuristic (I).

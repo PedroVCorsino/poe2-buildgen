@@ -58,6 +58,8 @@ write. Call it after every step. The stages, in order:
    moments), banned mechanics, defence type. Ask only what changes the build; show what you assumed.
 3. **Tree (S4/S5).** Confirm the profile (kinds, damage types, weapons, requirements) with the user;
    `optimize <slug> --pareto`, show the damage/defence trade-off in plain words, then `optimize <slug> --alpha …`.
+   If `optimize` prints `PROFILE CHECK` warnings, an uptime in `spec.json` (often copied from a benchmark) has no
+   skill or mechanic behind it: confirm with the user before delivering that tree (`docs/spec.md`).
    With a respec policy: `respec-plan <slug>` first (gain × gold), then `optimize`.
 4. **Skills (S2).** With the user, pick the skill set (clear, single target, movement, buffs) and supports:
    `gems supports "<skill>"`, edit `ir.json` (`bump` first if the version was delivered), `gems check <slug>`.
