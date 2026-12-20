@@ -353,6 +353,16 @@ def _plan_summary(plan, snap) -> str:
     return "\n".join(lines)
 
 
+def _profile_warnings(spec, ir, snap) -> tuple[list, str]:
+    """Profile uptimes the build's skills/mechanics do not back up (e.g. ally weight without allies)."""
+    from .optimize.profile_check import check_profile, format_findings
+    pw = [f for f in check_profile(spec, ir, snap) if f["severity"] == "warning"]
+    if not pw:
+        return pw, ""
+    return pw, (f"\nPROFILE CHECK: {len(pw)} uptime(s) in spec.json not backed by the build "
+                "(confirm with the user before trusting this tree):\n" + format_findings(pw))
+
+
 def _optimize_eras(args, ws, snap, spec) -> int:
     """Respec policy points/free, or migration of the current character: one tree per era."""
     import copy
@@ -405,7 +415,9 @@ def _optimize_eras(args, ws, snap, spec) -> int:
                         f"{len(e.respec['allocate'])}, ~{e.respec['gold']} gold" if e.respec else ""))
     lines += [f"  warning: {w}" for w in plan.warnings]
     lines.append(f"files: {', '.join(res['files'])} · valid: {res['ok']}")
-    _out(args, {"version": v, "eras": [e.__dict__ for e in plan.eras], "render": res}, "\n".join(lines))
+    pw, ptext = _profile_warnings(spec, ir, snap)
+    _out(args, {"version": v, "eras": [e.__dict__ for e in plan.eras], "render": res, "profile_warnings": pw},
+         "\n".join(lines) + ptext)
     return 0
 
 
@@ -507,11 +519,13 @@ def cmd_optimize(args) -> int:
     realized = ws.clear_pending("S4", v, tree_changes)
     variants = ("full",) if (spec.get("horizon") or {}).get("mode") == "endgame" else ("full", "by_level")
     res = ws.render(v, variants)
+    pw, ptext = _profile_warnings(spec, ir, snap)
     _out(args, {"version": v, "alpha": plan.alpha, "damage_proxy": plan.damage, "survival_proxy": plan.survival,
-                "candidates": plan.candidates, "attributes": plan.attribute_rows, "render": res},
+                "candidates": plan.candidates, "attributes": plan.attribute_rows, "render": res,
+                "profile_warnings": pw},
          f"v{v}: " + _plan_summary(plan, snap) + f"\n{how}" + (f"; realizes feedback {', '.join(realized)}" if realized else "")
          + f"\nfiles: {', '.join(res['files'])} · valid: {res['ok']}"
-         + (f"\nchanges: builds/{args.slug}/versions/v{v}/diff.md" if v > 1 else ""))
+         + (f"\nchanges: builds/{args.slug}/versions/v{v}/diff.md" if v > 1 else "") + ptext)
     return 0
 
 
@@ -649,6 +663,9 @@ def cmd_gems(args) -> int:
             schedule = prof.get("spirit_schedule")
             bonus = prof.get("spirit_bonus", 0)
         findings = check_skills(skills, snap, weapons, schedule, bonus)
+        if not (path.suffix == ".build" and path.exists()):
+            from .optimize.profile_check import check_profile
+            findings += check_profile(ws.spec, ws.ir(), snap)
         if weapons is None:
             findings.append({"severity": "info", "code": "not_checked", "where": "$.skills",
                              "message": "weapon types not checked (no spec profile.weapon_items)", "fix": ""})
