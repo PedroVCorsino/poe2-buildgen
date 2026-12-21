@@ -162,7 +162,11 @@ def check_skills(skills: list, snap: Snapshot, weapons: list[str] | None = None,
         sid = s if isinstance(s, str) else s.get("id")
         w = f"$.skills[{i}]"
         active = gems.get(sid)
-        if not active or active["support"]:
+        if not active:
+            add("error", "unknown_gem", f"{w}.id", f"{sid!r} is not a gem id in the data",
+                "use the gem's gameId (python -m buildgen lookup <name>)")
+            continue
+        if active["support"]:
             continue
         a_iv = _iv(s)
         if counts_toward_skill_limit(active):
@@ -183,7 +187,10 @@ def check_skills(skills: list, snap: Snapshot, weapons: list[str] | None = None,
         for j, sup in enumerate(raw_sups):
             supid = sup if isinstance(sup, str) else sup.get("id")
             g = gems.get(supid)
-            if g and g["support"]:
+            if not g:
+                add("error", "unknown_gem", f"{w}.supports[{j}].id", f"{supid!r} is not a gem id in the data",
+                    "use the gem's gameId (python -m buildgen lookup <name>)")
+            elif g["support"]:
                 sups.append((j, g, _iv(sup)))
         for j, g, s_iv in sups:
             ws = f"{w}.support_skills[{j}]"
